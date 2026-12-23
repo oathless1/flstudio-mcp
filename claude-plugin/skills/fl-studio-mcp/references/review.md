@@ -77,7 +77,7 @@ Key and one triad per bar are estimates. Interval markers identify overlapping s
 
 ## Compact profile
 
-Set `FLSTUDIO_MCP_PROFILE=compact` in the MCP server environment and restart the server. Verify `profile` via `fl_ost_status`. The full profile is the default. Compact mode exposes 15 tools, uses smaller default read pages and summarizes job status. Pass `detail=true` to get complete job results or an explicit `limit` to change page size.
+Set `FLSTUDIO_MCP_PROFILE=compact` in the MCP server environment and restart the server. Verify `profile` via `fl_ost_status`. The Claude plugin launcher defaults to compact. The general server entry point defaults to full. Compact mode exposes 15 tools, uses smaller default read pages and summarizes job status. Pass `detail=true` to get complete job results or an explicit `limit` to change page size.
 
 All names below use the `fl_ost_` prefix.
 
@@ -86,6 +86,6 @@ All names below use the `fl_ost_` prefix.
 | Inspect and protect | status, read, instruments, versions |
 | Compose and revise | build, edit, import_midi, perform |
 | Check a passage | preview, review |
-| Render and mix | render, bounce, stems, automix, cancel |
+| Render and mix | render, loop, stems, automix, cancel |
 
-Use the optional master and loop settings on `fl_ost_automix` for a combined production job. For standalone mastering, delivery formats, live controls or other advanced operations use the full profile. Compact mode controls tool visibility in this server. It does not sandbox FL Studio or the plugins it loads.
+Use `fl_ost_loop` to produce aligned loop regions. Use the optional master and loop settings on `fl_ost_automix` for a combined production job. For standalone mastering, delivery formats, live controls or other advanced operations use the full profile. Compact mode controls tool visibility in this server. It does not sandbox FL Studio or the plugins it loads.

@@ -55,7 +55,7 @@ Try this in Claude after enabling the plugin.
 
 See [From an editable FLP to a finished loop](../claude-plugin/skills/fl-studio-mcp/references/production.md) for a complete native mix job and MIDI performance examples.
 
-See [Review and revise a cue](../claude-plugin/skills/fl-studio-mcp/references/review.md) for 3/4 and 6/8 timing, checkpoint restoration and bar previews. Set `FLSTUDIO_MCP_PROFILE=compact` in the server environment for 15 saved-project tools, shorter read pages and summarized job reports. Restart and check `fl_ost_status` to verify. Use the default full profile for live controls.
+See [Review and revise a cue](../claude-plugin/skills/fl-studio-mcp/references/review.md) for 3/4 and 6/8 timing, checkpoint restoration and bar previews. Set `FLSTUDIO_MCP_PROFILE=compact` in the server environment for 15 saved-project tools, shorter read pages and summarized job reports. Restart and check `fl_ost_status` to verify. The Claude launcher defaults to compact. Use the full profile for live controls.
 
 ### Batch workflow
 
@@ -165,7 +165,7 @@ The following reference covers all 128 tools. The example Codex configuration en
 - **Chords-to-MIDI** transcription of polyphonic audio (keys, piano, guitar) with Spotify's Basic Pitch, as notes for the piano roll or a `.mid` file.
 - **Drums to MIDI**: a drum loop or stem to kick, snare, clap, closed and open hi-hat, aligned to the beat, as a `.mid` or straight into the step sequencer of the channels you choose (one undo step).
 
-The server exposes 128 tools, plus 6 live resources (project, mixer, transport, channels, patterns, status) that Claude can read directly.
+The full server exposes 128 tools, plus 6 live resources (project, mixer, transport, channels, patterns, status) that Claude can read directly.
 
 ## What sets it apart
 
@@ -301,7 +301,7 @@ Or in one line from your terminal:
 claude plugin install fl-studio-ost --marketplace oathless1/flstudio-mcp
 ```
 
-The plugin lives in the `claude-plugin/` folder. It adds the `flstudio` MCP server with all 128 tools and a skill that teaches Claude how to use them.
+The plugin lives in the `claude-plugin/` folder. It adds the `flstudio` MCP server with 15 compact tools by default and 128 in full mode and a skill that teaches Claude how to use them.
 
 - **What runs:** Claude Code starts `uv run` on `claude-plugin/server.py`, a bundled copy of this server, with the dependency versions pinned in `claude-plugin/uv.lock`. `uv` downloads those pinned packages from PyPI the first time it runs, as prebuilt wheels only.
 - **What it needs:** [uv](https://docs.astral.sh/uv/) installed, Python 3.12 (uv can supply it), and FL Studio 2025 or newer for live editing. Do the one-time setup described in [Setup](#setup) first (macOS: `fl-studio-mcp setup`; Windows: loopMIDI ports and the MIDI Settings step). Without it, `fl_ping` tells Claude which step is missing.

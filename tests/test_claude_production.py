@@ -112,6 +112,7 @@ async def test_compact_profile(monkeypatch):
     monkeypatch.setenv("FLSTUDIO_MCP_PROFILE", "compact")
     async with Client(build_server()) as c:
         assert {t.name for t in await c.list_tools()} == COMPACT and len(COMPACT) == 15
+        assert "fl_ost_loop" in COMPACT and "fl_ost_bounce" not in COMPACT
         assert (await c.call_tool("fl_ost_status", {})).data["profile"] == "compact"
         data = (
             await c.call_tool("fl_ost_instruments", dict(source="catalog", query="guitar"))

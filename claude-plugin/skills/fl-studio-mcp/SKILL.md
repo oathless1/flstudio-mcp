@@ -5,9 +5,11 @@ description: Compose and batch game soundtracks, arrange FL Studio projects, ren
 
 # FL Studio production
 
-Start with the requested deliverable. Call `fl_ost_status` for engines, aliases and jobs. Offline work can continue with FL closed. Use `fl_ping` before MIDI controls and follow its next step if the bridge is unavailable.
+Default to FL Studio factory instruments, effects and samples only. Use native renders for that sound. Use third-party or substitute voices only on explicit request. Check `fl_ost_instruments` for verified bank paths and channel numbers. For this PC's stock template use the returned bank directly as `template`. Treat description estimates and unverified licenses accordingly. Never overwrite or close an open project.
 
-For revisions, use [Review and revise a cue](references/review.md). Check the saved meter and revision. Use `fl_ost_instruments` with a named project to confirm rack entries, then `fl_ost_versions` to checkpoint the preferred take. Preview a short passage with `fl_ost_preview`. Use `fl_ost_review` for an aligned note map and audio report. Describe the observed bars and beats, and leave musical decisions to the user. With the compact profile use only the 15 tools listed in the review guide.
+Start with the requested deliverable. Call `fl_ost_status` for engines, aliases and jobs. Offline work can continue with FL closed. In full mode use `fl_ping` before MIDI controls and follow its next step if the bridge is unavailable.
+
+For revisions, use [Review and revise a cue](references/review.md). Check the saved meter and revision. Use `fl_ost_instruments` with a named project to confirm rack entries, then `fl_ost_versions` to checkpoint the preferred take. Preview a short passage with `fl_ost_preview`. Use `fl_ost_review` for an aligned note map and audio report. Describe the observed bars and beats, and leave musical decisions to the user. With the compact profile use only the 15 tools listed in the review guide. Use `fl_ost_read` for inspection and `fl_ost_loop` on the rendered WAV or aligned stems. The full profile adds live, standalone and format conversion tools.
 
 For automatic mixing, WAV mastering, performance edits, MIDI expression or loop exports, follow [the production workflow](references/production.md). Use `fl_ost_automix` for native FLP copies. Check the selected render, actual meter readings, target flags and final file before claiming success.
 
@@ -17,7 +19,7 @@ For MIDI import, changes to an existing song, new automation or native stems, fo
 
 - **Game audio with no setup** — use `fl_ost_bounce`. Compose a Score with tempo, patterns and clips. Render with built-in voices, user-selected WAVs or configured VST3 aliases. A catalog entry alone does not imply that a VST is installed or configured.
 - **Editable FL Studio session** — call `fl_ost_inspect` on the factory alias or trusted template. Use `fl_ost_build` to append instruments, write notes, place patterns, and optionally change existing automation. Use `fl_ost_load_instrument` or `fl_ost_place_clips` for isolated edits. Each returns a new path. Pass that path forward. Verify the result with `fl_ost_inspect`. File readback establishes structure only. Never say FL loaded it until confirmed.
-- **Exact sounds of a saved project** — use `fl_ost_render` on Windows with a trusted FLP. Check ok, output and metrics. On failure retain the project. For the actual running session, offer `fl_ost_record_mix` with user authorization. If a different sound set is acceptable, `fl_ost_rescore` plays constant-tempo MIDI or uncut FL pattern clips using new voices. Identify this substitution.
+- **Exact sounds of a saved project** — use `fl_ost_render` on Windows with a trusted FLP. Check ok, output and metrics. On failure retain the project. For the actual running session, offer `fl_ost_record_mix` with user authorization. If the user requests a different sound set, `fl_ost_rescore` plays constant-tempo MIDI or uncut FL pattern clips using new voices. Identify this substitution.
 - **Many cues** — test a representative short cue, then call `fl_ost_batch`. Choose projects for FLPs, fl for FLPs plus native renders, or direct for standalone WAVs. Poll `fl_ost_status(job=...)` until terminal. Inspect failures and retain results.json. Retry failed items only after addressing the cause. `fl_ost_cancel` stops between cues.
 
 Use [the cue examples](references/cues.md) for field names, index bases, loops and instrument assignment.

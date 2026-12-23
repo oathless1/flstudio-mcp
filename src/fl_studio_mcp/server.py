@@ -75,6 +75,8 @@ CATALOG
   indices, copy settings between versions or claim an unverified change.
 
 GAME MUSIC
+  Use FL Studio factory instruments, samples and effects by default. Other sounds require
+  an explicit user request. Standalone voices are substitutes.
   Start with fl_ost_status. Offline OST tools work without a MIDI connection.
   Use fl_ost_inspect and fl_ost_build for saved-project Playlist placement,
   donor instruments and automation. Use fl_ost_render for trusted saved FLPs,

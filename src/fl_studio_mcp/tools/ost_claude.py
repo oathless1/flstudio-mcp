@@ -31,7 +31,7 @@ COMPACT = {
         "perform",
         "import_midi",
         "render",
-        "bounce",
+        "loop",
         "automix",
         "cancel",
         "stems",
@@ -44,6 +44,8 @@ COMPACT = {
 COMPACT_HELP = """Use fl_ost_status, then fl_ost_read on saved FLPs. Compact covers project
 copies and renders. No live control. Pass the latest revision, checkpoint with fl_ost_versions
 and prefer a short bar preview before a full FL render. Review reports are observations.
+Use only FL Studio factory instruments, samples and effects unless the user opts in.
+Use native previews and fl_ost_loop for aligned exports. Check the installed handbook.
 Only load trusted projects and plugins. Switch FLSTUDIO_MCP_PROFILE to full and restart
 for additional tools."""
 
@@ -129,9 +131,13 @@ GUIDE = {
 
 def handbook(template, source, query, offset, limit):
     items = []
-    if source in ("all", "direct"):
+    inventory = os.getenv("FLSTUDIO_MCP_INSTRUMENTS")
+    if source == "direct" or (source == "all" and not inventory):
         items.extend(dict(name=n, origin="standalone", sound=VOICES[n]) for n in sound.VOICES)
-    if source in ("all", "catalog"):
+    if inventory and source in ("all", "catalog"):
+        local = json.loads(Path(inventory).read_text(encoding="utf-8"))
+        items.extend(row for row in local if source == "catalog" or row["origin"] == "FL Studio")
+    elif source in ("all", "catalog"):
         for profile in catalog.PROFILES:
             if not profile.instrument:
                 continue
@@ -182,7 +188,12 @@ def handbook(template, source, query, offset, limit):
         total=len(items),
         items=items[offset : offset + limit],
         next_offset=offset + limit if len(items) > offset + limit else None,
-        note="Direct voices are standalone. Catalog entries do not prove installation. No scans.",
+        note=(
+            "Local inventory. Stock by default. Use catalog for all. Licenses unverified."
+            if inventory and source in ("all", "catalog")
+            else "Direct voices are standalone. Catalog entries do not prove installation."
+            " No scans."
+        ),
     )
 
 
