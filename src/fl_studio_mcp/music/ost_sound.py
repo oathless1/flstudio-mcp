@@ -319,6 +319,8 @@ def from_file(path, voices, loop, stems, beats=None, arrangement=0):
                 )
         if any(active.values()):
             raise ValueError("MIDI contains unterminated notes.")
+        if not tempo:
+            raise ValueError("Invalid zero MIDI tempo.")
         bpm = mido.tempo2bpm(tempo)
         clips = [Placement(pattern=1, track=1, start=0, length=ticks / song.ticks_per_beat)]
     parts = [Part(pattern=p, channel=c, notes=notes) for (p, c), notes in data.items()]

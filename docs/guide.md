@@ -2,7 +2,7 @@
 
 [← Back to the studio](../README.md) · [Live setup](#setup) · [Plugin catalog](#plugin-catalog) · [Troubleshooting](#troubleshooting) · [Tool reference](#tools)
 
-Build game music in batches with Claude Code or another MCP client. This community fork extends [Rosa Synthesiz's FL Studio MCP](https://github.com/rosasynthesiz/flstudio-mcp) with 15 game scoring tools, a production skill and a curated catalog. No automatic plugin or preset folder discovery.
+Build game music in batches with Claude Code or another MCP client. This community fork extends [Rosa Synthesiz's FL Studio MCP](https://github.com/rosasynthesiz/flstudio-mcp) with 19 game scoring tools, a production skill and a curated catalog. No automatic plugin or preset folder discovery.
 
 ## Install in Claude Code
 
@@ -22,6 +22,14 @@ Try this in Claude after enabling the plugin.
 | --- | --- | --- |
 | See the setup or check a job | `fl_ost_status` | Engines, explicitly configured VST3 aliases and batch reports |
 | Inspect a saved template | `fl_ost_inspect` | Rack IDs, instrument names, patterns and Playlist positions in ticks |
+| Read a saved FLP | `fl_ost_read` | Paged notes, patterns, clips, channels, mixer, effects and automation with a file revision |
+| Edit a project copy | `fl_ost_edit` | Change notes and clips, swap instruments and effects, mix, draw automation and optionally render |
+| Import constant-tempo MIDI | `fl_ost_import_midi` | Map MIDI channels to instruments and create editable patterns and Playlist tracks |
+| Export native stems | `fl_ost_stems` | Render selected source groups through FL Studio and check frame alignment |
+| Check the open rack | `fl_live_overview` | Current group, generators, assignments, playback mode and optional steps |
+| Route or rename a channel | `fl_set_channel_route`, `fl_set_channel_name` | Check group and global channel IDs before a live write |
+| Switch playback mode | `fl_set_transport_mode` | Select song or pattern mode |
+| Set pattern length | `fl_set_pattern_length` | Whole beats on FL MIDI scripting API 39 or later |
 | Make an editable project | `fl_ost_build` | New FLP with instruments, notes, levels, existing automation curves and clips |
 | Add a generator | `fl_ost_load_instrument` | New FLP with a donor channel from a trusted bank or a WAV sampler |
 | Place patterns | `fl_ost_place_clips` | Repeated clips at specified beats and Playlist tracks on a copy |
@@ -50,7 +58,7 @@ Try this in Claude after enabling the plugin.
 - For a favorite third-party instrument, use a trusted template containing it, or save one bank project with your sounds and reuse the channel IDs. FL must have the actual plugins, samples and licenses to play those channels. Complex routing or automation links may need the original template. External files with relative paths can go missing after a copy.
 - The standalone renderer supports an optional operator-defined `FLSTUDIO_MCP_VST3_JSON` environment variable, for example `{"keys":"C:/Music/TrustedKeys.vst3"}`. Use `vst:keys` as a sound. Effect aliases use bare names. Only configure trusted native plugins. They execute code on the host and can require UI, authorization or extra media. The fork ships no VSTs. There is no scan or automatic preset selection.
 - The [FLP format is undocumented](https://pypi.org/project/flpkit/). The fork uses flpkit with additional channel and Playlist writing. Use copies and confirm a short test in your version of FL before large batches. Disk readback cannot guarantee playback. These tools do not remotely change the open Playlist or hot-insert plugins in its rack.
-- [Image-Line's command-line renderer](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/fformats_save_export.htm) is experimental here. One Windows FL 2025 installation returned zero without a WAV. The tool reports that as failure. For the original mix, check the FL dialogs or record the playing session. Use standalone voices only when a different sound set is acceptable.
+- [Image-Line's command-line renderer](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/fformats_save_export.htm) produced WAVs on Windows with FL Studio 2025 initially closed. Check for dialogs, missing media and plugin licenses if no WAV appears. A successful exit alone is insufficient. Follow the [saved project editing and live controls guide](../claude-plugin/skills/fl-studio-mcp/references/studio.md) for a complete edit and render example.
 - Windows x64 process audio uses shared audio output. Exclusive drivers and ASIO may bypass loopback. The tools never switch to the microphone or system-wide capture. A client must support MCP audio to receive excerpts. Meter data alone cannot evaluate musical taste or replace listening.
 
 ## Plugin catalog
@@ -110,7 +118,7 @@ The tests use a simulated controller. They do not establish how any particular V
 
 ## Full server reference
 
-The following reference covers all 111 tools. The example Codex configuration enables a subset including the OST tools.
+The following reference covers all 120 tools. The example Codex configuration enables a subset including the OST tools.
 
 ## Capabilities
 
@@ -145,7 +153,7 @@ The following reference covers all 111 tools. The example Codex configuration en
 - **Chords-to-MIDI** transcription of polyphonic audio (keys, piano, guitar) with Spotify's Basic Pitch, as notes for the piano roll or a `.mid` file.
 - **Drums to MIDI**: a drum loop or stem to kick, snare, clap, closed and open hi-hat, aligned to the beat, as a `.mid` or straight into the step sequencer of the channels you choose (one undo step).
 
-The server exposes 111 tools, plus 6 live resources (project, mixer, transport, channels, patterns, status) that Claude can read directly.
+The server exposes 120 tools, plus 6 live resources (project, mixer, transport, channels, patterns, status) that Claude can read directly.
 
 ## What sets it apart
 
@@ -281,7 +289,7 @@ Or in one line from your terminal:
 claude plugin install fl-studio-ost --marketplace oathless1/flstudio-mcp
 ```
 
-The plugin lives in the `claude-plugin/` folder. It adds the `flstudio` MCP server with all 111 tools and a skill that teaches Claude how to use them.
+The plugin lives in the `claude-plugin/` folder. It adds the `flstudio` MCP server with all 120 tools and a skill that teaches Claude how to use them.
 
 - **What runs:** Claude Code starts `uv run` on `claude-plugin/server.py`, a bundled copy of this server, with the dependency versions pinned in `claude-plugin/uv.lock`. `uv` downloads those pinned packages from PyPI the first time it runs, as prebuilt wheels only.
 - **What it needs:** [uv](https://docs.astral.sh/uv/) installed, Python 3.12 (uv can supply it), and FL Studio 2025 or newer for live editing. Do the one-time setup described in [Setup](#setup) first (macOS: `fl-studio-mcp setup`; Windows: loopMIDI ports and the MIDI Settings step). Without it, `fl_ping` tells Claude which step is missing.
@@ -320,7 +328,7 @@ Plain-language prompts:
 
 ## Tools
 
-111 tools, grouped by area.
+120 tools, grouped by area.
 
 ### Transport
 

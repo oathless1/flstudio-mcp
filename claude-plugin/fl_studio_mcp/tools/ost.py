@@ -16,6 +16,7 @@ from ..connection import get_bridge
 from ..music import ost_audio as audio
 from ..music import ost_project as project
 from ..music import ost_sound as sound
+from ..music import studio_edit as studio
 from ..music.ost_project import Cue, Instrument, Placement
 from ..music.ost_sound import Score
 
@@ -56,6 +57,24 @@ def _run(folder, items, mode, timeout):
             try:
                 if mode == "direct":
                     result = sound.bounce(item, dest)
+                elif mode == "stems":
+                    output = audio.render(str(item), timeout)
+                    result = {
+                        "project": str(item),
+                        "stem": item.stem[3:],
+                        "ok": output["ok"],
+                        "render": output,
+                    }
+                    if output["ok"]:
+                        metrics = output["metrics"]
+                        size = (metrics["sample_rate"], metrics["frames"])
+                        previous = next((e["format"] for e in entries if e.get("format")), None)
+                        result["format"] = size
+                        if previous and previous != size:
+                            result.update(
+                                ok=False,
+                                error="Stem frame count or sample rate differs. Check tails.",
+                            )
                 else:
                     result = project.build(item, dest)
                     if mode == "fl":
@@ -115,6 +134,50 @@ def register(mcp: FastMCP):
             }
 
     @mcp.tool(annotations=READ)
+    def fl_ost_read(
+        template: str,
+        section: studio.Section,
+        offset: Annotated[int, Field(ge=0)] = 0,
+        limit: Annotated[int, Field(ge=1, le=256)] = 64,
+        channel: Annotated[int, Field(ge=0)] | None = None,
+        pattern: Annotated[int, Field(ge=1)] | None = None,
+        arrangement: Annotated[int, Field(ge=0)] | None = None,
+        insert: Annotated[int, Field(ge=0)] | None = None,
+    ) -> dict:
+        """Read one page of a saved FLP or factory alias. Includes revision and original
+        indices for fl_ost_edit. Follow next_offset until null. Channel, insert, slot and
+        arrangement from 0. Pattern and Playlist track from 1. Raw note pan 0..128.
+        Positions and lengths are ticks with beat equivalents. No unsaved live edits."""
+        return studio.page(template, section, offset, limit, channel, pattern, arrangement, insert)
+
+    @mcp.tool(annotations=WRITE)
+    def fl_ost_edit(
+        plan: studio.Edit,
+        render: bool = False,
+        timeout: Annotated[int, Field(ge=10, le=1800)] = 120,
+        minimum_seconds: Annotated[float, Field(gt=0, le=1800)] | None = None,
+    ) -> dict:
+        """Edit a NEW copy at the revision returned by fl_ost_read. Batch note edits,
+        clip moves/duplicates/deletes, channel replacements, mixer effects, tempo and
+        new FL 2024/25 automation lanes. Use beats. Bank FLPs must be trusted.
+        Optional native Windows render launches FL and the project's plugins."""
+        if minimum_seconds is not None and not render:
+            raise ValueError("minimum_seconds requires render=true")
+        preview = safety.preview_write(
+            tool="ost_edit", params={"plan": plan.model_dump(), "render": render}
+        )
+        if preview:
+            return preview
+        result = studio.edit(plan, project.new_folder("edited"))
+        if render:
+            try:
+                result["render"] = audio.render(result["project"], timeout, minimum_seconds)
+            except (OSError, RuntimeError, ValueError) as exc:
+                result["render"] = {"ok": False, "error": str(exc)}
+            result["ok"] = result["render"]["ok"]
+        return result
+
+    @mcp.tool(annotations=READ)
     def fl_ost_inspect(template: str) -> dict:
         """Read a trusted absolute .flp or factory alias (basic, empty, metal, jazz, rock, funk).
         Lists generator names, zero-based channel IDs, patterns, PPQ and Playlist items in ticks."""
@@ -128,6 +191,79 @@ def register(mcp: FastMCP):
         return safety.preview_write(tool="ost_build", params=cue.model_dump()) or project.build(
             cue, project.new_folder("project")
         )
+
+    @mcp.tool(annotations=WRITE)
+    def fl_ost_import_midi(
+        path: str,
+        template: str = "basic",
+        mapping: dict[int, int | Instrument] | None = None,
+        title: str = "Imported",
+        first_pattern: Annotated[int, Field(ge=1, le=999)] = 1,
+        first_track: Annotated[int, Field(ge=1, le=500)] = 1,
+        replace_playlist: bool = False,
+    ) -> dict:
+        """Inspect a constant-tempo MIDI without mapping, or build an editable FLP copy.
+        Map each zero-based MIDI channel to an existing rack ID or a trusted bank
+        instrument. One new pattern and Playlist track per MIDI channel. Transfers notes,
+        timing, tempo and velocities only. No CC, bends, sustain or program changes."""
+        src = project.source(path, (".mid", ".midi"))
+        cue = sound.from_file(str(src), {}, False, False).cue
+        parts = sorted(cue.parts, key=lambda p: p.channel)
+        if not parts:
+            raise ValueError("No MIDI notes to import")
+        duration = cue.clips[0].length
+        summary = {
+            "bpm": cue.bpm,
+            "beats": duration,
+            "channels": [
+                {
+                    "midi": p.channel,
+                    "notes": len(p.notes),
+                    "low": min(x[0] for x in p.notes),
+                    "high": max(x[0] for x in p.notes),
+                }
+                for p in parts
+            ],
+            "omitted": "CC, pitch bend, sustain, track names, program and meter changes",
+        }
+        if mapping is None:
+            return summary
+        if set(mapping) != {p.channel for p in parts}:
+            raise ValueError("Map every MIDI channel exactly once. Inspect without mapping first.")
+        preview = safety.preview_write(tool="ost_import_midi", params=summary)
+        if preview:
+            return preview
+        original = project.read(project.source(template))
+        if original.playlist and not replace_playlist:
+            raise ValueError("Use an empty Playlist or request replace_playlist on the new copy.")
+        instruments = []
+        clips = []
+        writes = []
+        for n, part in enumerate(parts):
+            entry = mapping[part.channel]
+            if isinstance(entry, Instrument):
+                rack = len(original.channels) + len(instruments)
+                instruments.append(entry)
+            else:
+                rack = entry
+                if not any(c.index == rack and c.kind in (0, 2) for c in original.channels):
+                    raise ValueError("Choose an existing instrument or a bank entry.")
+            pat = first_pattern + n
+            writes.append(project.Part(channel=rack, pattern=pat, notes=part.notes))
+            clips.append(Placement(pattern=pat, track=first_track + n, start=0, length=duration))
+            summary["channels"][n].update(rack=rack, pattern=pat, track=first_track + n)
+        song = Cue(
+            title=title,
+            template=template,
+            bpm=cue.bpm,
+            parts=writes,
+            clips=clips,
+            instruments=instruments,
+            replace_playlist=replace_playlist,
+        )
+        result = project.build(song, project.new_folder("midi"))
+        result["import"] = summary
+        return result
 
     @mcp.tool(annotations=WRITE)
     def fl_ost_load_instrument(template: str, instrument: Instrument) -> dict:
@@ -160,13 +296,15 @@ def register(mcp: FastMCP):
 
     @mcp.tool(annotations=WRITE)
     def fl_ost_render(
-        project_path: str, timeout: Annotated[int, Field(ge=10, le=1800)] = 120
+        project_path: str,
+        timeout: Annotated[int, Field(ge=10, le=1800)] = 120,
+        minimum_seconds: Annotated[float, Field(gt=0, le=1800)] | None = None,
     ) -> dict:
         """Windows FL64 single-project render to an isolated WAV. Only trusted saved FLPs.
         Check ok and metrics. Launching a project can load installed third-party plugins."""
         return safety.preview_write(
             tool="ost_render", params={"project": project_path}
-        ) or audio.render(project_path, timeout)
+        ) or audio.render(project_path, timeout, minimum_seconds)
 
     @mcp.tool(annotations=WRITE)
     def fl_ost_bounce(score: Score) -> dict:
@@ -177,6 +315,26 @@ def register(mcp: FastMCP):
         return safety.preview_write(tool="ost_bounce", params=score.model_dump()) or sound.bounce(
             score, project.new_folder("mix")
         )
+
+    @mcp.tool(annotations=WRITE)
+    def fl_ost_stems(
+        template: str,
+        revision: str,
+        groups: Annotated[list[studio.Stem], Field(min_length=1, max_length=32)],
+        timeout: Annotated[int, Field(ge=10, le=1800)] = 180,
+    ) -> dict:
+        """Queue native Windows FL64 channel-group WAVs from a trusted saved song.
+        Pass fl_ost_read revision and groups of active rack channel IDs. For each copy
+        mute other sound sources, preserving routing, automation and master FX. Shared
+        effects and sidechains may sound different in isolation. Poll fl_ost_status."""
+        preview = safety.preview_write(
+            tool="ost_stems",
+            params={"template": template, "groups": [g.model_dump() for g in groups]},
+        )
+        if preview:
+            return preview
+        paths = studio.stem_projects(template, revision, groups, project.new_folder("isolated"))
+        return submit(paths, "stems", timeout)
 
     @mcp.tool(annotations=WRITE)
     def fl_ost_batch(

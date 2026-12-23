@@ -423,6 +423,9 @@ class FLBridge:
                 ensured = self.call(protocol.CMD_ENSURE_PIANO_ROLL, {}, timeout=5.0)
             except Exception as e:
                 ensured = {"ok": False, "error": "%s: %s" % (type(e).__name__, e)}
+        if trigger and (not ensured or ensured.get("ok") is not True):
+            return {"ok": False, "triggered": False, "error": "Cannot confirm Piano roll target",
+                    "piano_roll_ensured": ensured}
         res = _apply(notes, mode, trigger=trigger, quantize=quantize, snap_ends=snap_ends)
         if isinstance(res, dict) and ensured is not None:
             res["piano_roll_ensured"] = ensured
@@ -734,7 +737,9 @@ def fetch_all_pages(bridge, command, list_key, params=None, *, max_pages=500):
         nxt = resp.get("next_start")
         if nxt is None:
             break
-        if int(nxt) <= start or not chunk:
+        # A VST can expose hundreds of consecutive unnamed controls. FL scans a
+        # bounded range, so a valid page can be empty and still advance.
+        if int(nxt) <= start or (not chunk and list_key != "params"):
             raise FLCommandFailed("Pagination made no forward progress", code="invalid_page")
         start = int(nxt)
     else:

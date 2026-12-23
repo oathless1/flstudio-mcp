@@ -109,6 +109,8 @@ def build_server() -> FastMCP:
     )
     transport_tools.register(mcp)
     phase1_tools.register(mcp)      # project/mixer/channel read+write + safety
+    from .tools import studio_live
+    studio_live.register(mcp)
     pianoroll_tools.register(mcp)   # Phase 2: write notes into the piano roll
     plugin_tools.register(mcp)      # Phase 1B: plugin param read/write (name or index)
     mixing_tools.register(mcp)      # Slice B: high-level EQ mixing intents

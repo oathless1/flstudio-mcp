@@ -6,12 +6,12 @@
     "url": "https://github.com/oathless1/flstudio-mcp",
     "source": "github"
   },
-  "version": "2.1.0.dev1",
+  "version": "2.1.0.dev2",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "fl-studio-mcp",
-      "version": "2.1.0.dev1",
+      "version": "2.1.0.dev2",
       "transport": {
         "type": "stdio"
       }

@@ -36,11 +36,7 @@ NOTES = {notes!r}      # (pitch, time_bars, length_bars, velocity 0..1[, porta])
 def _run():
     score = flp.score
     bar = score.PPQ * 4
-    if MODE == "replace":
-        try:
-            score.clearNotes(True)     # FL 25.2.5: positional, no keyword
-        except TypeError:
-            score.clearNotes()
+    prepared = []
     for item in NOTES:
         pitch, t_bars, len_bars, vel = item[:4]
         n = flp.Note()
@@ -50,18 +46,31 @@ def _run():
         n.velocity = float(vel)
         if len(item) > 4 and item[4]:
             n.porta = True
+        if len(item) > 5:
+            for key, value in item[5]:
+                setattr(n, key, value)
+        prepared.append(n)
+    if MODE == "replace":
+        try:
+            score.clearNotes(True)
+        except TypeError:
+            score.clearNotes()
+    for n in prepared:
         score.addNote(n)
 
 
 def _go():
     undo = getattr(flp.score, "undoSection", None)
     if callable(undo):
+        started = False
         try:
             with undo():
+                started = True
                 _run()
             return
         except Exception:
-            pass
+            if started:
+                raise  # Never replay a partial append.
     _run()
 
 
@@ -86,8 +95,12 @@ def render_apply_script(notes, mode="replace"):
             float(n.get("length_bars", 1.0)),
             float(n.get("velocity", _DEFAULT_VELOCITY)),
         )
-        if n.get("porta"):
-            t += (True,)
+        extra = [(key, n[key]) for key in ("pan", "release", "color", "pitchofs", "slide")
+                 if n.get(key) is not None]
+        if n.get("porta") or extra:
+            t += (bool(n.get("porta")),)
+        if extra:
+            t += (extra,)
         tuples.append(t)
     return _TEMPLATE.format(mode=mode, notes=tuples)
 
@@ -146,32 +159,35 @@ def _run():
     step = max(1, int(round(GRID_BARS * score.PPQ * 4)))
     notes = []
     for i in range(score.noteCount):
-        n = score.getNote(i)
-        notes.append((n.number, n.time, n.length, n.velocity))
+        # Clone before clearing so FL-specific articulation, group, color,
+        # release, panning and modulation fields survive quantization.
+        n = score.getNote(i).clone()
+        n.time = int(round(n.time / step) * step)
+        if SNAP_ENDS:
+            n.length = max(step, int(round(n.length / step) * step))
+        notes.append(n)
     if not notes:
         return
     try:
         score.clearNotes(True)
     except TypeError:
         score.clearNotes()
-    for num, t, ln, vel in notes:
-        m = flp.Note()
-        m.number = num
-        m.time = int(round(t / step) * step)
-        m.length = max(step, int(round(ln / step) * step)) if SNAP_ENDS else ln
-        m.velocity = vel
+    for m in notes:
         score.addNote(m)
 
 
 def _go():
     undo = getattr(flp.score, "undoSection", None)
     if callable(undo):
+        started = False
         try:
             with undo():
+                started = True
                 _run()
             return
         except Exception:
-            pass
+            if started:
+                raise
     _run()
 
 

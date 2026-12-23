@@ -80,6 +80,9 @@ def describe_capabilities() -> dict:
 
 def _automated(plat: str) -> list[str]:
     base = [
+        "fl_ost_read + fl_ost_edit: exact saved notes and clips, generator replacement, "
+        "mixer effects, faders and template-based automation lanes",
+        "fl_live_overview: active rack, mode, generators, step grid and FX (updated controller)",
         "fl_ost_build: saved project copies, instrument banks and Playlist clips (Python 3.11+)",
         "fl_ost_bounce: standalone stereo, stems and loops (Python 3.11-3.13)",
         "fl_ost_batch: queued cues with per-item results and cancellation",
@@ -93,6 +96,7 @@ def _automated(plat: str) -> list[str]:
         "MIDI export to a .mid file",
     ]
     if plat == "win32":
+        base.append("fl_ost_stems: native isolated channel-group exports via FL64")
         base.extend(["fl_ost_render: FL64 batch WAV output with file validation",
                      "fl_ost_listen: opt-in FL-only Windows process loopback (shared audio)"])
     if plat in ('win32', 'darwin'):

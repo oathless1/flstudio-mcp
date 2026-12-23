@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Edit notes, Playlist clips, instruments, mixer slots and automation on saved FLP copies with revision checks. Import constant-tempo MIDI and export source-group stems through Windows FL Studio.
+- Add live rack inspection, channel routing and naming, pattern length and playback mode. Update the FLStudioMCP controller alongside the client.
+- Check rendered WAV signal and optional minimum duration. With FL closed and factory templates installed, set `FLSTUDIO_MCP_NATIVE_TESTS=1` and run `python -m pytest tests/test_native_fl.py` to exercise native rendering on Windows.
+
 - Preserve active EQ filters when applying EQ intents.
 - Audio tools (`fl_reference_match`, `fl_analyze_audio`, `fl_extract_melody`, `fl_extract_chords`, `fl_extract_drums`) now refuse files that aren't audio (a `.flp`, a video, a renamed file) with a clear message, instead of handing them to ffmpeg, which could hang the whole server until a restart. Accepted: WAV, MP3, FLAC, OGG, AIFF.
 - `fl_apply_eq_intent` on a FabFilter Pro-Q slot now says how to make the move with `fl_plugin_find_params` / `fl_plugin_set_param` instead of only refusing.

@@ -6,13 +6,14 @@ These limits refer to live MIDI scripting. The OST tools also work with saved co
 |---|---|
 | Load a new VST/AU/FLEX instance | Use `fl_ost_load_instrument` with a donor FLP for saved copies |
 | Load favourite presets programmatically | User loads a preset in FL. Inspect exposed controls with `fl_catalog_inspect` before editing. |
-| Read notes back | Every write is blind — verify with screenshots and the generated script |
-| Create/move/resize playlist clips | Use `fl_ost_place_clips` for a new saved copy |
+| Read all unsaved Piano Roll notes | Check live writes visually. Read saved notes with `fl_ost_read` |
+| Create/move/resize Playlist clips live | Use `fl_ost_place_clips` or `fl_ost_edit` on a saved copy |
 | Delete patterns | Empty patterns stay; name test patterns clearly |
 | Render/bounce audio, load audio files | Use `fl_ost_bounce`, `fl_ost_render` or a WAV sampler |
-| Set channel → mixer-track routing | `fl_set_route` only edits mixer→mixer sends |
-| Encode automation curves | Edit existing automation points with `fl_ost_build` |
+| Draw live automation clips | Create lanes with `fl_ost_edit` or edit saved curves with `fl_ost_build` |
 | Read FL's output audio | Opt-in Windows process measurement via `fl_ost_listen` |
+
+Use `fl_live_overview` and `fl_set_channel_route` for live rack assignments. Use `fl_set_route` for mixer sends.
 
 ## Writes FL refuses
 

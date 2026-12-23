@@ -8,6 +8,8 @@ description: Use this skill whenever the user wants to control FL Studio from Cl
 This is the orchestration layer for the fl-studio MCP server. Deep detail lives
 in `references/`.
 
+For MIDI import, changes to an existing song, new automation or native stems, follow [Saved project editing and live controls](references/studio.md). Read the relevant sections with `fl_ost_read`, pass the revision to `fl_ost_edit`, then verify the new path. Use `fl_live_overview` for the open rack.
+
 ## Before you act
 
 1. For game scores, batch exports and saved projects, call `fl_ost_status`. Use

@@ -40,6 +40,8 @@ def describe_load_limitation(name: str, as_generator: bool) -> dict:
             "So it is intentionally NOT performed automatically here.",
         ],
         "recommended": [
+            "For generator replacement or mixer effect insertion in a new FLP copy, "
+            "read fl_ost_read, then fl_ost_edit with a trusted bank.",
             "For automatic loading in a NEW project copy use fl_ost_load_instrument "
             "with a trusted bank and source channel. For a direct render use "
             "fl_ost_bounce with configured VST3 aliases.",

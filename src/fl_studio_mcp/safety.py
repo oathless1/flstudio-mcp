@@ -153,6 +153,10 @@ def take_snapshot(bridge, scope):
            | "route:SRC:DST" | "pattern:N" | "tempo"
     """
     kind, _, arg = str(scope).partition(":")
+    if kind == "mode":
+        return bridge.call("live_info", {})
+    if kind == "rack":
+        return bridge.call("rack_info", {"channel": int(arg)})
     if kind == "tempo":
         return {"bpm": bridge.call(CMD_GET_TEMPO)["bpm"]}
     if kind == "mixer_track":
@@ -555,6 +559,9 @@ def _restore_expectation(restore, before):
     Unknown commands keep the conservative full-snapshot verification.
     """
     fields = {
+        "mode_set": ("mode",),
+        "pattern_set_length": ("length_beats",),
+        "rack_set": ("global_index", "target" if "target" in restore["params"] else "name"),
         "plugin_set_param": ("v",),
         "channel_set_grid": ("steps",),
         "mixer_set_route": ("enabled",),

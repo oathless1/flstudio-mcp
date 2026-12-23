@@ -7,6 +7,8 @@ description: Compose and batch game soundtracks, arrange FL Studio projects, ren
 
 Start with the requested deliverable. Call `fl_ost_status` for engines, aliases and jobs. Offline work can continue with FL closed. Use `fl_ping` before MIDI controls and follow its next step if the bridge is unavailable.
 
+For MIDI import, changes to an existing song, new automation or native stems, follow [Saved project editing and live controls](references/studio.md). Read the relevant sections with `fl_ost_read`, pass the revision to `fl_ost_edit`, then verify the new path. Use `fl_live_overview` for the open rack.
+
 ## Choose the path
 
 - **Game audio with no setup** — use `fl_ost_bounce`. Compose a Score with tempo, patterns and clips. Render with built-in voices, user-selected WAVs or configured VST3 aliases. A catalog entry alone does not imply that a VST is installed or configured.

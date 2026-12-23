@@ -36,3 +36,12 @@ def test_modifiers_released_after_keydown_failure(monkeypatch):
     with pytest.raises(RuntimeError):
         trigger._send_ctrl_alt_y()
     assert events[-3:] == [(0x59, 2), (0x12, 2), (0x11, 2)]
+
+
+def test_focus_changed_does_not_send_shortcut(monkeypatch):
+    monkeypatch.setattr(trigger, "find_fl_hwnd", lambda: 34)
+    monkeypatch.setattr(trigger, "force_focus", lambda hwnd: True)
+    monkeypatch.setattr(trigger, "_windows_api", lambda: (SimpleNamespace(
+        GetForegroundWindow=lambda: 35), None))
+    monkeypatch.setattr(trigger, "_send_ctrl_alt_y", lambda: pytest.fail("lost FL focus"))
+    assert not trigger._trigger_windows(settle=0)["sent_hotkey"]

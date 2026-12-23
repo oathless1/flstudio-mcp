@@ -12,6 +12,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 FACTORY = {
+    "sfx": "Utility/SFX transitions/SFX transitions.flp",
     "basic": "Minimal/Basic/Basic.flp",
     "empty": "Empty/Empty.flp",
     **{s.lower(): f"Advanced/Instrumental/{s}.flp" for s in ("Metal", "Rock", "Jazz", "Funk")},
@@ -188,6 +189,22 @@ def save(path, head, rows):
     )
 
 
+def mixer_target(fields):
+    # Modern rack blocks use a word (104) rather than the old byte (22).
+    return int.from_bytes(fields.get(104, fields.get(22, b"\0")), "little")
+
+
+def route_channel(block, insert):
+    found = False
+    for j, (tag, _) in enumerate(block):
+        if tag in (22, 104):
+            block[j] = (tag, insert.to_bytes(2 if tag == 104 else 1, "little"))
+            found = True
+    if not found:
+        at = next((i for i, (tag, _) in enumerate(block) if tag == 219), len(block))
+        block.insert(at, (22, bytes([insert])))
+
+
 def channel_block(item, index):
     """Use the donor's own channel and plugin state. Never search VST folders."""
     wav = item.bank.lower().endswith(".wav")
@@ -220,7 +237,7 @@ def channel_block(item, index):
     set_field(203, (label + "\0").encode("utf-16-le"), 212)
     # Channel filter group and target mixer are project-specific. Do not inherit them.
     block = [(i, bytes(4) if i == 145 else b) for i, b in block]
-    set_field(22, bytes([item.mixer or 0]), 213 if c.plugin else 128)
+    route_channel(block, item.mixer or 0)
     return block, instrument_name(c)
 
 

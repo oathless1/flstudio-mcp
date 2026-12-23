@@ -11,7 +11,7 @@
 
 My FL Studio setup for scoring games with **Claude Code**. I can give Claude a scene, turn one melody into several layers of music, then take the arrangement back into FL Studio to tweak it.
 
-The bundled production skill guides Claude through **111 MCP tools**, from writing piano roll notes to checking the final mix. The catalog covers **24 plugins** and **8 signal chains** without scanning my plugin folders.
+The bundled production skill guides Claude through **120 MCP tools**, from writing piano roll notes to checking the final mix. The catalog covers **24 plugins** and **8 signal chains** without scanning my plugin folders.
 
 ## 🌙 One castle, three cues
 
@@ -42,7 +42,7 @@ Ask Claude to run `fl_ost_status` to see which engines are available. For live m
 
 - **For a playable loop**, use the direct engine with built-in instruments, WAVs or explicitly configured VST3s. It uses its own mix.
 - **For an editable score**, build a new FLP from a trusted template. Check a short cue in FL before queuing a batch.
-- **For the exact FL mix**, check the native export or record playback. Native export is experimental, and some audio drivers bypass capture.
+- **For FL Studio's own mix**, use [native WAV export and stems](claude-plugin/skills/fl-studio-mcp/references/studio.md). Tested on Windows with FL Studio 2025 initially closed. Check a short cue first, especially with third-party plugins.
 
 [Batch workflow](docs/guide.md#batch-workflow) · [Instrument setup](docs/guide.md#instruments-and-project-compatibility) · [Troubleshooting](docs/guide.md#troubleshooting)
 

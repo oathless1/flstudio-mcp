@@ -81,11 +81,14 @@ def main() -> int:
         bad = ask({"op": "nope"})
         check("unknown op is an error, not a crash", bad.get("ok") is False)
         check("daemon still running", proc.poll() is None)
+        f.close()
         sock.close()
     finally:
-        if os.name == "nt":                       # also stops a daemon started via a .bat
+        # Direct Python children can be stopped via their process handle even
+        # when Windows disallows taskkill. A wrapper may spawn a separate child.
+        if os.name == "nt" and len(sys.argv) > 1 and proc.poll() is None:
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
-        else:
+        if proc.poll() is None:
             proc.terminate()
         proc.wait(timeout=10)
 

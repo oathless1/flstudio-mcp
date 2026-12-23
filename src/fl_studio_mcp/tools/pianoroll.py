@@ -9,7 +9,7 @@ menu so that 'Run last script again' targets it.
 
 from __future__ import annotations
 
-from typing import Annotated, List
+from typing import Annotated, List, Literal
 
 from fastmcp import FastMCP
 from pydantic import BaseModel, Field
@@ -20,6 +20,11 @@ from ..pyscript_gen import quantize_notes
 
 
 class PianoRollNote(BaseModel):
+    pan: float | None = Field(None, ge=0, le=1, description="0 left, 0.5 center, 1 right")
+    release: float | None = Field(None, ge=0, le=1)
+    color: int | None = Field(None, ge=0, le=15, description="FL note color / MIDI channel from 0")
+    pitchofs: int | None = Field(None, ge=-120, le=120, description="Tuning in tenths of a semitone")
+    slide: bool | None = Field(None, description="Slide note for compatible FL generators")
     pitch: int = Field(ge=0, le=127,
                        description="MIDI note (60 = middle C; FL displays it as C5).")
     time_bars: float = Field(0.0, ge=0.0,
@@ -41,7 +46,7 @@ def register(mcp: FastMCP) -> None:
     })
     def fl_write_piano_roll_notes(
         notes: List[PianoRollNote],
-        mode: Annotated[str, Field(
+        mode: Annotated[Literal["replace", "append"], Field(
             description="'replace' clears the pattern first; 'append' adds to it.",
         )] = "replace",
         quantize: Annotated[float, Field(
@@ -51,12 +56,12 @@ def register(mcp: FastMCP) -> None:
         """Write notes into the currently-open FL Piano roll.
 
         Each note: {pitch (MIDI), time_bars, length_bars, velocity 0-1,
-        porta (optional, slide into the note)}. Set
+        optional pan, release, color, pitchofs, slide, porta}. Set
         quantize (grid in bars) to snap note starts to a grid before writing.
         Setup: open the Piano roll and run 'MCP_Apply' once from its Scripting
         menu (so Run last script again targets it). mode='replace' clears first.
         """
-        arr = [n.model_dump() for n in notes]
+        arr = [n.model_dump(exclude_none=True) for n in notes]
         if quantize and quantize > 0:
             arr = quantize_notes(arr, float(quantize))
         preview = safety.preview_write(tool="write_piano_roll_notes",

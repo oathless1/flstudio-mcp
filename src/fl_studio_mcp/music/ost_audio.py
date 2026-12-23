@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -185,8 +186,30 @@ def live(seconds, pid=None, *, save=False, playback=None):
         return out
 
 
-def render(project, timeout):
-    """Run a fresh single-project FL render. Never trust exit code alone."""
+_render_lock = threading.Lock()
+_pending = None
+
+
+def render(project, timeout, minimum_seconds=None):
+    """Serialize FL64 exports. Never close a running FL process on timeout."""
+    global _pending
+    if not _render_lock.acquire(blocking=False):
+        return {"ok": False, "error": "A native render is already running in this server."}
+    try:
+        if _pending is not None and _pending.poll() is None:
+            return {
+                "ok": False,
+                "pid": _pending.pid,
+                "error": "Previous FL render is still active.",
+            }
+        _pending = None
+        return _export(project, timeout, minimum_seconds)
+    finally:
+        _render_lock.release()
+
+
+def _export(project, timeout, minimum_seconds):
+    global _pending
     src = source(project)
     read(src)
     exe = application()
@@ -202,21 +225,39 @@ def render(project, timeout):
     try:
         code = proc.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
+        _pending = proc
         return {
             "ok": False,
             "pid": proc.pid,
             "folder": str(folder),
             "error": "FL render still active. Check for plugin dialogs before retrying.",
         }
+    # FL can use the default project basename on some builds. Only consider a
+    # single alternative in this fresh, isolated folder, never a stale mix.
+    candidates = list(folder.glob("*.wav"))
+    if not engine_path.exists() and len(candidates) == 1:
+        engine_path = candidates[0]
     if code or not engine_path.is_file() or engine_path.stat().st_size <= 44:
         return {
             "ok": False,
             "exit_code": code,
             "folder": str(folder),
-            "error": "No verified WAV. Check FL setup, plugins and render dialogs.",
+            "error": "No verified WAV. Check plugins, samples and render dialogs.",
+            "hint": "Retry after saving and closing other FL sessions. Keep the original mix.",
         }
-    values = meters(engine_path)
-    return {"ok": not values["silent"], "wav": str(engine_path), "metrics": values}
+    try:
+        values = meters(engine_path)
+    except (RuntimeError, OSError, ValueError) as exc:
+        return {"ok": False, "error": "Unreadable native WAV: " + str(exc), "folder": str(folder)}
+    error = None
+    if values["silent"]:
+        error = "FL rendered silence. Verify instrument samples, Playlist clips and mixer routing."
+    elif minimum_seconds is not None and values["duration_seconds"] < minimum_seconds:
+        error = "Native render shorter than minimum_seconds. Check arrangement and song mode."
+    result = {"ok": error is None, "engine": "FL64", "wav": str(engine_path), "metrics": values}
+    if error:
+        result["error"] = error
+    return result
 
 
 def deliver(audio, target, fmt, start=0.0, end=None):

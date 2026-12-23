@@ -72,7 +72,7 @@ PROTOCOL_VERSION = 2
 
 # Must equal the server package version. `fl-studio-mcp doctor` compares the
 # two and asks for `fl-studio-mcp setup` when they differ.
-CONTROLLER_VERSION = "2.1.0.dev1"
+CONTROLLER_VERSION = "2.1.0.dev2"
 
 SYSEX_MANUFACTURER = 0x7D
 SYSEX_MAGIC = (0x4D, 0x43, 0x50)   # ASCII "MCP"
@@ -500,6 +500,72 @@ def _fits(env):
     about to return -- including any exception strings.
     """
     return len(json.dumps(env, separators=(",", ":"))) <= _LIST_BUDGET
+
+
+def _optional_api(module, method, *args):
+    try:
+        return getattr(module, method)(*args)
+    except Exception:
+        return None
+
+
+def _h_live_info(p):
+    mode = _optional_api(transport, "getLoopMode")
+    return _pattern_reply({
+        "ok": True, "mode": {0:"pattern", 1:"song"}.get(mode),
+        "ppq": _optional_api(general, "getRecPPQ"),
+        "title": (_optional_api(general, "getProjectTitle") or "")[:40],
+        "selected_channel": _optional_api(channels, "channelNumber"),
+        "changed_flag": _optional_api(general, "getChangedFlag"),
+        "song_length_ms": _optional_api(transport, "getSongLength", 0),
+        "api_version": _optional_api(general, "getVersion"),
+    })
+
+
+def _h_mode_set(p):
+    mode = p["mode"]
+    current = _h_live_info(p).get("mode")
+    if current is None or mode not in ("pattern", "song") or _is_recording():
+        raise _ClientError("Need readable mode and recording off")
+    if mode != current:
+        transport.setLoopMode()
+    return _h_live_info(p)
+
+
+def _h_rack_info(p):
+    i = int(p["channel"])
+    if not 0 <= i < channels.channelCount():
+        raise _ClientError("Channel outside current rack group")
+    return _pattern_reply({
+        "ok": True, "channel": i, "global_index": channels.getChannelIndex(i),
+        "name": channels.getChannelName(i), "target": channels.getTargetFxTrack(i),
+        "kind": _optional_api(channels, "getChannelType", i),
+        "generator": _optional_api(plugins, "getPluginName", i, -1)
+                     if _optional_api(plugins, "isValid", i, -1) else None,
+    })
+
+
+def _h_rack_set(p):
+    before = _h_rack_info(p)
+    if not before.get("ok") or before["global_index"] != p["global_index"]:
+        raise _ClientError("Rack selection or group changed. Refresh the channel list.")
+    i = before["channel"]
+    if "target" in p:
+        target = int(p["target"])
+        if not 0 <= target < mixer.trackCount():
+            raise _ClientError("Invalid mixer insert")
+        channels.setTargetFxTrack(i, target)
+    else:
+        channels.setChannelName(i, str(p["name"]))
+    return _h_rack_info(p)
+
+
+def _h_pattern_set_length(p):
+    index, beats = int(p["index"]), int(p["beats"])
+    if not 1 <= index <= patterns.patternCount() or not 1 <= beats <= 1024:
+        raise _ClientError("Invalid pattern index or length")
+    patterns.setPatternLength(index, beats)
+    return _h_pattern_get_length(p)
 
 
 def _h_get_project_state(params):
@@ -1593,6 +1659,11 @@ def _h_playlist_track_list(p):
 
 
 _HANDLERS = {
+    "live_info": _h_live_info,
+    "mode_set": _h_mode_set,
+    "rack_info": _h_rack_info,
+    "rack_set": _h_rack_set,
+    "pattern_set_length": _h_pattern_set_length,
     'playlist_track_list': _h_playlist_track_list,
     'playlist_get_track': _h_playlist_get_track,
     'playlist_mute_track': _h_playlist_mute_track,

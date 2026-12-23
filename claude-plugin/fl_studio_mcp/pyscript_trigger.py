@@ -146,6 +146,10 @@ def _trigger_windows(settle=0.35):
     hwnd = find_fl_hwnd()
     focused = force_focus(hwnd) if hwnd else False
     time.sleep(settle)
+    if not focused or _windows_api()[0].GetForegroundWindow() != hwnd:
+        return {"platform": "windows", "fl_found": bool(hwnd), "focused": False,
+                "sent_hotkey": False, "shortcut": "Ctrl+Alt+Y",
+                "error": "FL Studio did not retain focus. No shortcut sent."}
     _send_ctrl_alt_y()
     return {
         "platform": "windows",

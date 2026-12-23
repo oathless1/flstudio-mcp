@@ -126,6 +126,9 @@ def _handle_request(req: dict) -> dict:
                     ensured = _get_bridge().call(protocol.CMD_ENSURE_PIANO_ROLL, {}, timeout=5.0)
                 except Exception as e:
                     ensured = {"ok": False, "error": "%s: %s" % (type(e).__name__, e)}
+            if trigger and (not ensured or ensured.get("ok") is not True):
+                return {"ok": False, "triggered": False, "error": "Cannot confirm Piano roll target",
+                        "piano_roll_ensured": ensured}
             from .pianoroll import apply_notes
             res = apply_notes(req.get("notes") or [], req.get("mode", "replace"), trigger=trigger,
                               quantize=req.get("quantize"), snap_ends=req.get("snap_ends", False))

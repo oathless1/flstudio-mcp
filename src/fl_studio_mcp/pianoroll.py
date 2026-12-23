@@ -35,6 +35,7 @@ def apply_notes(notes, mode="replace", trigger=True, quantize=None, snap_ends=Fa
         path = write_apply_script(notes, mode)
         result = {"ok": True, "count": len(notes), "script": path, "mode": mode}
 
+    result["verified"] = False  # shortcut delivery cannot prove note application
     if not trigger:
         result["triggered"] = False
         return result
@@ -55,6 +56,7 @@ def apply_notes(notes, mode="replace", trigger=True, quantize=None, snap_ends=Fa
                            "Piano roll Scripting menu this FL session (the only "
                            "manual step -- arms the shortcut; no FL API to automate it).")
         if not result["triggered"]:
+            result["ok"] = False
             result["hint"] = (
                 "Notes written but auto-trigger is unsupported here. Click "
                 f"the FL Piano roll and press {shortcut} to apply."
@@ -66,6 +68,7 @@ def apply_notes(notes, mode="replace", trigger=True, quantize=None, snap_ends=Fa
             )
     except Exception as e:
         # Script is written regardless; trigger is best-effort.
+        result["ok"] = False
         result["triggered"] = False
         result["error"] = f"{type(e).__name__}: {e}"
         result["hint"] = (

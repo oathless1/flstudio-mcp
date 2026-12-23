@@ -310,7 +310,7 @@ server = [
 
 [[package]]
 name = "fl-studio-mcp-claude-plugin"
-version = "2.1.0.dev1"
+version = "2.1.0.dev2"
 source = { virtual = "." }
 dependencies = [
     { name = "cryptography" },

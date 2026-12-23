@@ -7,6 +7,8 @@ startup_timeout_sec = 90
 tool_timeout_sec = 600
 default_tools_approval_mode = "writes"
 enabled_tools = [
+  "fl_live_overview", "fl_set_channel_route", "fl_set_channel_name", "fl_set_transport_mode",
+  "fl_set_pattern_length", "fl_ost_read", "fl_ost_edit", "fl_ost_stems", "fl_ost_import_midi",
   "fl_ost_status", "fl_ost_inspect", "fl_ost_build", "fl_ost_load_instrument",
   "fl_ost_place_clips", "fl_ost_bounce", "fl_ost_render", "fl_ost_rescore",
   "fl_ost_batch", "fl_ost_cancel", "fl_ost_analyze", "fl_ost_deliver",
