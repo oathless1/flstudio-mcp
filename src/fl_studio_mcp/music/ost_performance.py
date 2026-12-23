@@ -233,6 +233,7 @@ def midi_data(path, sustain, flatten_bpm):
     if path.stat().st_size > 8388608:
         raise ValueError("MIDI file exceeds 8 MiB.")
     song = mido.MidiFile(path)
+    meters = []
     if song.type == 2 or song.ticks_per_beat <= 0:
         raise ValueError("Use synchronous beat-based MIDI.")
     notes = defaultdict(list)
@@ -260,6 +261,12 @@ def midi_data(path, sustain, flatten_bpm):
     beat = 0
     for msg in mido.merge_tracks(song.tracks):
         ticks += msg.time
+        if msg.type == "time_signature":
+            if ticks and not meters:
+                meters.append("4/4")
+            meter = f"{msg.numerator}/{msg.denominator}"
+            if not meters or meters[-1] != meter:
+                meters.append(meter)
         elapsed += mido.tick2second(msg.time, song.ticks_per_beat, tempo)
         beat = ticks / song.ticks_per_beat if flatten_bpm is None else elapsed * flatten_bpm / 60
         if msg.type == "set_tempo":
@@ -312,6 +319,7 @@ def midi_data(path, sustain, flatten_bpm):
     if not notes:
         raise ValueError("No MIDI notes to import.")
     summary = dict(
+        meters=meters,
         pedal_events=pedals,
         extended_notes=extended,
         tempo_changes_flattened=changes,

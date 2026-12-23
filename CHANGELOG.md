@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Review saved notes and aligned audio together, preview short bar ranges, compare named FLP checkpoints and restore to new files. Added a searchable instrument handbook and a compact Claude profile.
+- Read and set the global FLP time signature, import a constant MIDI meter and report notes and quiet passages by bar and beat. Added Pillow for local PNG reports.
+
 - Add `fl_ost_automix` for measured native group balance and master fader adjustments on FLP copies. Finish with optional `fl_ost_master` and `fl_ost_loop` settings in one job.
 - Preview and apply performance edits with `fl_ost_perform`. Import sustain, pitch and selected MIDI controllers, preserve elapsed time across tempo changes at a fixed BPM, and generate seven automation shapes.
 

@@ -11,7 +11,13 @@
 
 My FL Studio setup for scoring games with **Claude Code**. I can give Claude a scene, turn one melody into several layers of music, then take the arrangement back into FL Studio to tweak it.
 
-The bundled production skill guides Claude through **124 MCP tools**, from writing piano roll notes to checking the final mix. The catalog covers **24 plugins** and **8 signal chains** without scanning my plugin folders.
+The bundled production skill guides Claude through **128 MCP tools**, from writing piano roll notes to checking the final mix. The catalog covers **24 plugins** and **8 signal chains** without scanning my plugin folders.
+
+## 🎹 Work on one passage
+
+> Save my current take as “First waltz”. Show me bars 9–12 in 3/4 with the notes, waveform and spectrum lined up. Flag any overlapping semitones or silence by bar and beat. Leave the music unchanged.
+
+[Preview bars, review a cue and restore a take](claude-plugin/skills/fl-studio-mcp/references/review.md) with the full server or an optional **15-tool compact profile**. Use a saved FLP for notes and an aligned render for audio. The instrument handbook separates rack entries, catalog descriptions and standalone voices.
 
 ## 🎚️ From project to playable loop
 

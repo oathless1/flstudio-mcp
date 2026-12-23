@@ -22,6 +22,7 @@ from ..music import ost_sound as sound
 from ..music import studio_edit as studio
 from ..music.ost_project import Cue, Instrument, Placement
 from ..music.ost_sound import Score
+from . import ost_claude
 
 WRITE = {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False}
 READ = {"readOnlyHint": True, "destructiveHint": False}
@@ -174,10 +175,13 @@ def register(mcp: FastMCP):
         )
 
     @mcp.tool(annotations=READ)
-    def fl_ost_status(job: str = "") -> dict:
-        """List engines, configured VST3 aliases and job IDs, or poll one batch."""
+    def fl_ost_status(job: str = "", detail: bool | None = None) -> dict:
+        """List engines and job IDs, or poll one job. Use detail=false for a summary,
+        true for full measurements. Compact profile defaults to a summary."""
         with _lock:
             if job:
+                if job in _jobs and (detail is False or (detail is None and ost_claude.compact())):
+                    return ost_claude.job_summary(_jobs[job]["report"])
                 return (
                     _jobs[job]["report"]
                     if job in _jobs
@@ -188,6 +192,7 @@ def register(mcp: FastMCP):
             except (RuntimeError, OSError, ValueError):
                 exe = None
             return {
+                "profile": "compact" if ost_claude.compact() else "full",
                 "fl_executable": exe,
                 "ffmpeg": bool(shutil.which("ffmpeg")),
                 "builtin_voices": list(sound.VOICES),
@@ -202,7 +207,7 @@ def register(mcp: FastMCP):
         template: str,
         section: studio.Section,
         offset: Annotated[int, Field(ge=0)] = 0,
-        limit: Annotated[int, Field(ge=1, le=256)] = 64,
+        limit: Annotated[int, Field(ge=1, le=256)] | None = None,
         channel: Annotated[int, Field(ge=0)] | None = None,
         pattern: Annotated[int, Field(ge=1)] | None = None,
         arrangement: Annotated[int, Field(ge=0)] | None = None,
@@ -212,7 +217,16 @@ def register(mcp: FastMCP):
         indices for fl_ost_edit. Follow next_offset until null. Channel, insert, slot and
         arrangement from 0. Pattern and Playlist track from 1. Raw note pan 0..128.
         Positions and lengths are ticks with beat equivalents. No unsaved live edits."""
-        return studio.page(template, section, offset, limit, channel, pattern, arrangement, insert)
+        return studio.page(
+            template,
+            section,
+            offset,
+            limit or (12 if ost_claude.compact() else 64),
+            channel,
+            pattern,
+            arrangement,
+            insert,
+        )
 
     @mcp.tool(annotations=WRITE)
     def fl_ost_edit(
@@ -274,7 +288,7 @@ def register(mcp: FastMCP):
         instrument. One new pattern and Playlist track per channel. Opt into pedal
         sustain, flatten tempo changes to a fixed BPM preserving seconds, or map
         pitch wheel and CC1/7/10/11 to automation on separate tracks. Check pitch
-        range on the target instrument. No program or meter changes."""
+        range on the target instrument. One constant MIDI time signature can transfer."""
         src = project.source(path, (".mid", ".midi"))
         notes, duration, bpm, events, metadata = performance.midi_data(src, sustain, flatten_bpm)
         parts = [project.Part(pattern=1, channel=ch, notes=notes[ch]) for ch in sorted(notes)]
@@ -298,6 +312,10 @@ def register(mcp: FastMCP):
             if controls:
                 raise ValueError("Supply mapping to write controller automation.")
             return summary
+        if len(metadata["meters"]) > 1:
+            raise ValueError(
+                "Changing MIDI time signatures require separate constant-meter sections."
+            )
         if set(mapping) != {p.channel for p in parts}:
             raise ValueError("Map every MIDI channel exactly once. Inspect without mapping first.")
         preview = safety.preview_write(
@@ -353,6 +371,7 @@ def register(mcp: FastMCP):
             title=title,
             template=template,
             bpm=bpm,
+            meter=metadata["meters"][0] if metadata["meters"] else None,
             parts=writes,
             clips=clips,
             instruments=instruments,

@@ -220,6 +220,7 @@ def page(
         raise ValueError("Unknown section")
     return dict(
         section=section,
+        **fp.signature(rows),
         revision=rev,
         ppq=p.ppq,
         bpm=p.tempo,
@@ -438,6 +439,7 @@ class Edit(Spec):
         pattern="^[0-9a-f]{64}$", description="From fl_ost_read. Required to reject stale edits."
     )
     bpm: float | None = Field(None, ge=20, le=500)
+    meter: str | None = Field(None, pattern=r"^(?:[1-9]|1[0-6])/(?:2|4|8|16)$")
     channels: list[ChannelChange] = Field(default_factory=list, max_length=64)
     effects: list[EffectChange] = Field(default_factory=list, max_length=64)
     mixer: list[MixerChange] = Field(default_factory=list, max_length=128)
@@ -447,8 +449,12 @@ class Edit(Spec):
 
     @model_validator(mode="after")
     def valid(self):
-        if self.bpm is None and not any(
-            (self.channels, self.notes, self.clips, self.effects, self.automation, self.mixer)
+        if (
+            self.bpm is None
+            and not self.meter
+            and not any(
+                (self.channels, self.notes, self.clips, self.effects, self.automation, self.mixer)
+            )
         ):
             raise ValueError("Supply at least one edit.")
         for items, keys in [
@@ -792,6 +798,8 @@ def edit(plan, folder):
         raise ValueError("Stale project revision. Read the saved FLP again.")
     if p.fl_version.split(".")[0] not in {"20", "21", "24", "25", "26"}:
         raise ValueError("Unsupported FLP version")
+    if plan.meter:
+        fp.set_signature(rows, plan.meter)
     _records(rows, p, plan.notes, True)
     _records(rows, p, plan.clips, False)
     generators = _channels(rows, p, plan.channels)
@@ -819,6 +827,8 @@ def edit(plan, folder):
             if ch.volume is not None or ch.pan is not None:
                 fp.engine().set_channel_levels(stage, ch.channel, volume=ch.volume, pan=ch.pan)
         result, new_rev, _, saved = _snapshot(stage)
+        if plan.meter and fp.signature(saved)["meter"] != plan.meter:
+            raise ValueError("Meter readback mismatch")
         by_id = {c.index: c for c in result.channels}
         if levels and not levels.items() <= dict(_mixer(saved)).items():
             raise ValueError("Mixer readback mismatch")
@@ -871,6 +881,7 @@ def edit(plan, folder):
         ok=True,
         project=str(final),
         revision=new_rev,
+        **fp.signature(saved),
         bpm=result.tempo,
         notes=len(result.notes),
         clips=len(result.playlist),

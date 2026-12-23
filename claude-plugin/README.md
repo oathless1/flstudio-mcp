@@ -1,6 +1,8 @@
 # FL Studio OST for Claude Code
 
-This fork includes the FL Studio MCP, an OST production skill and 124 tools for live control, saved projects, batch scoring, monitoring and audio delivery. Based on [Rosa Synthesiz’s FL Studio MCP](https://github.com/rosasynthesiz/flstudio-mcp).
+This fork includes the FL Studio MCP, an OST production skill and 128 tools for live control, saved projects, batch scoring, monitoring and audio delivery. Based on [Rosa Synthesiz’s FL Studio MCP](https://github.com/rosasynthesiz/flstudio-mcp).
+
+The [cue review guide](skills/fl-studio-mcp/references/review.md) covers instrument selection, bar previews, visual feedback, checkpoints and the optional 15-tool compact profile.
 
 ## Install
 

@@ -7,6 +7,8 @@ description: Compose and batch game soundtracks, arrange FL Studio projects, ren
 
 Start with the requested deliverable. Call `fl_ost_status` for engines, aliases and jobs. Offline work can continue with FL closed. Use `fl_ping` before MIDI controls and follow its next step if the bridge is unavailable.
 
+For revisions, use [Review and revise a cue](references/review.md). Check the saved meter and revision. Use `fl_ost_instruments` with a named project to confirm rack entries, then `fl_ost_versions` to checkpoint the preferred take. Preview a short passage with `fl_ost_preview`. Use `fl_ost_review` for an aligned note map and audio report. Describe the observed bars and beats, and leave musical decisions to the user. With the compact profile use only the 15 tools listed in the review guide.
+
 For automatic mixing, WAV mastering, performance edits, MIDI expression or loop exports, follow [the production workflow](references/production.md). Use `fl_ost_automix` for native FLP copies. Check the selected render, actual meter readings, target flags and final file before claiming success.
 
 For MIDI import, changes to an existing song, new automation or native stems, follow [Saved project editing and live controls](references/studio.md). Read the relevant sections with `fl_ost_read`, pass the revision to `fl_ost_edit`, then verify the new path. Use `fl_live_overview` for the open rack.

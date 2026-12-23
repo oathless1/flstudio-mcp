@@ -41,6 +41,7 @@ from .tools import export as export_tools
 from .tools import mix_doctor as mix_doctor_tools
 from .tools import mixing as mixing_tools
 from .tools import ost as ost_tools
+from .tools import ost_claude
 from .tools import phase1 as phase1_tools
 from .tools import pattern as pattern_tools
 from .tools import pianoroll as pianoroll_tools
@@ -105,8 +106,13 @@ def build_server() -> FastMCP:
     mcp = FastMCP(
         name="fl-studio-mcp",
         version=__version__,
-        instructions=SERVER_INSTRUCTIONS,
+        instructions=ost_claude.COMPACT_HELP if ost_claude.compact() else SERVER_INSTRUCTIONS,
     )
+    ost_claude.register(mcp)
+    if ost_claude.compact():
+        ost_tools.register(mcp)
+        mcp.enable(names=ost_claude.COMPACT, only=True)
+        return mcp
     transport_tools.register(mcp)
     phase1_tools.register(mcp)      # project/mixer/channel read+write + safety
     from .tools import studio_live

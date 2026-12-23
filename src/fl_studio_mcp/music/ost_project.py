@@ -109,6 +109,11 @@ class Cue(Spec):
     title: str = Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9 _-]{0,59}$")
     template: str = "basic"
     bpm: float | None = Field(None, ge=20, le=500)
+    meter: str | None = Field(
+        None,
+        pattern=r"^(?:[1-9]|1[0-6])/(?:2|4|8|16)$",
+        description="Global time signature, e.g. 3/4. Beat fields still use quarter notes.",
+    )
     instruments: list[Instrument] = Field(default_factory=list, max_length=32)
     parts: list[Part] = Field(default_factory=list, max_length=512)
     clips: list[Placement] = Field(default_factory=list, max_length=2048)
@@ -149,6 +154,7 @@ def instrument_name(c):
 def inspect_project(name):
     m = read(source(name))
     return {
+        **signature(events(source(name))[1]),
         "version": m.fl_version,
         "ppq": m.ppq,
         "bpm": m.tempo,
@@ -167,6 +173,26 @@ def inspect_project(name):
         "playlist_units": "ticks",
         "note_count": len(m.notes),
     }
+
+
+def signature(rows):
+    fields = dict(rows)
+    n = int.from_bytes(fields.get(17, b"\x04"), "little")
+    d = int.from_bytes(fields.get(18, b"\x04"), "little")
+    markers = sum(t == 148 and int.from_bytes(b, "little") >= 0x8000000 for t, b in rows)
+    return dict(
+        meter=f"{n}/{d}", meter_markers=markers, meter_assumed=17 not in fields or 18 not in fields
+    )
+
+
+def set_signature(rows, meter):
+    if signature(rows)["meter_markers"]:
+        raise ValueError("This project has local time signature markers. Preserve its meter map.")
+    for tag, num in zip((17, 18), map(int, meter.split("/")), strict=True):
+        sites = [i for i, (t, _) in enumerate(rows) if t == tag]
+        if len(sites) != 1:
+            raise ValueError("Missing or ambiguous global time signature.")
+        rows[sites[0]] = (tag, bytes([num]))
 
 
 def events(path):
@@ -243,6 +269,8 @@ def channel_block(item, index):
 
 def prepare(path, cue, m):
     head, rows = events(path)
+    if cue.meter:
+        set_signature(rows, cue.meter)
     added = []
     if cue.instruments:
         idx = max((c.index for c in m.channels), default=-1) + 1
@@ -395,6 +423,9 @@ def build(cue, folder):
             )
         count = place(stage, cue, read(stage)) if cue.clips else 0
         result = read(stage)
+        saved_meter = signature(events(stage)[1])
+        if cue.meter and saved_meter["meter"] != cue.meter:
+            raise ValueError("Meter readback mismatch")
         for part in cue.parts:
             if len(result.notes_in(part.pattern, part.channel)) != len(part.notes):
                 raise ValueError("Note count changed during assembly.")
@@ -402,6 +433,7 @@ def build(cue, folder):
     return {
         "ok": True,
         "project": str(final),
+        **saved_meter,
         "title": cue.title,
         "bpm": result.tempo,
         "added_instruments": added,
