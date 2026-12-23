@@ -1,6 +1,6 @@
 # FL Studio MCP · Studio catalog
 
-Plan a guitar, drum, vocal or synth chain with FL Studio closed. Once you open a project, compare the plan against your loaded plugins and adjust the controls FL exposes. This is a community fork of [Rosa Synthesiz's FL Studio MCP](https://github.com/oathless1/flstudio-mcp).
+Plan a guitar, drum, vocal or synth chain with FL Studio closed. Once you open a project, compare the plan against your loaded plugins and adjust the controls FL exposes. This is a community fork of [Rosa Synthesiz's FL Studio MCP](https://github.com/rosasynthesiz/flstudio-mcp).
 
 **24 plugin profiles · 8 signal chains · no automatic plugin or preset folder discovery**
 
@@ -104,7 +104,7 @@ The assistant can plan with the curated catalog offline and read measured levels
 
 These are properties of FL Studio's scripting API, stated plainly:
 
-- **Plugins, audio files, and rendering are UI-only.** FL's API cannot load a plugin, load an audio file, or render audio. The plugin and preset tools therefore *suggest* — you load the chosen plugin or preset, and Claude then configures it. Audio export is done manually (File > Export); Claude can analyze the rendered file afterward.
+- **Plugins, audio files, and rendering are UI-only.** FL's API cannot load a plugin, load an audio file, or render audio. Load a plugin or preset in FL before asking the assistant to inspect its controls. Audio export is done manually (File > Export); Claude can analyze the rendered file afterward.
 - **Only some plugin parameters accept arbitrary values.** Levels and gains do; stepped parameters (filter types, orders, selectors) snap to their own grid steps, so an off-grid request cannot land; some parameters (Fruity Parametric EQ 2's band widths) ignore writes entirely. The parameter tools re-read and retry, then report `verified: false` with a `hint` and the value FL actually holds, instead of echoing the request as if it had landed.
 - **Note writing is armed once per session.** A generated pyscript writes notes into the piano roll; FL exposes no API to run a pyscript, so you run "MCP_Apply" once from the piano roll's scripting menu at the start of a session.
 - **Micro-tonal and gamaka-heavy music is approximated.** Scales with intervals smaller than a semitone (e.g. Arabic maqam) are rounded to the nearest semitone, and traditions built on gamaka/ornamentation (e.g. Carnatic) get the *scale framework* — the correct swaras and intervals — not gamaka or micro-tonal rendering. That's a limit of 12-tone MIDI, not of the tools.
