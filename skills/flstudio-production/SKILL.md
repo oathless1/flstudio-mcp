@@ -8,6 +8,8 @@ description: Use this skill whenever the user wants to control FL Studio from Cl
 This is the orchestration layer for the fl-studio MCP server. Deep detail lives
 in `references/`.
 
+For automatic mixing, WAV mastering, performance edits, MIDI expression or loop exports, follow [the production workflow](references/production.md). Use `fl_ost_automix` for native FLP copies. Check the selected render, actual meter readings, target flags and final file before claiming success.
+
 For MIDI import, changes to an existing song, new automation or native stems, follow [Saved project editing and live controls](references/studio.md). Read the relevant sections with `fl_ost_read`, pass the revision to `fl_ost_edit`, then verify the new path. Use `fl_live_overview` for the open rack.
 
 ## Before you act

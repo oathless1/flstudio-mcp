@@ -5,7 +5,7 @@ Use this path when the user wants an editable FLP, actual FL Studio sound or an 
 ## Choose the source
 
 - **From a score** — use `fl_ost_build` with a factory template or an absolute FLP path. Inspect the rack before assigning note parts. The new project path becomes the input to the next call.
-- **From MIDI** — call `fl_ost_import_midi` with a local absolute MIDI path to see the used channels. Then supply `mapping`. For example, `{"0":0,"2":{"bank":"metal","channel":1,"mixer":2}}` routes MIDI channel 0 to rack channel 0 and adds the Metal template's bass for MIDI channel 2. Each MIDI channel gets its own pattern and Playlist track. This imports constant tempo, note timing and velocity. It omits sustain, other CCs, pitch bends, program changes, meter and track names.
+- **From MIDI** — call `fl_ost_import_midi` with a local absolute MIDI path to see the used channels. Then supply `mapping`. For example, `{"0":0,"2":{"bank":"metal","channel":1,"mixer":2}}` routes MIDI channel 0 to rack channel 0 and adds the Metal template's bass for MIDI channel 2. Each MIDI channel gets its own pattern and Playlist track. For sustain, pitch wheel and controller lanes, or tempo changes, follow [MIDI expression and automation](production.md#midi-expression-and-automation).
 - **From an existing FLP** — pass its absolute path directly to `fl_ost_read`. Prefer a template already containing the intended plugins, licenses, presets and routing.
 
 ## Read the saved state

@@ -7,6 +7,8 @@ description: Compose and batch game soundtracks, arrange FL Studio projects, ren
 
 Start with the requested deliverable. Call `fl_ost_status` for engines, aliases and jobs. Offline work can continue with FL closed. Use `fl_ping` before MIDI controls and follow its next step if the bridge is unavailable.
 
+For automatic mixing, WAV mastering, performance edits, MIDI expression or loop exports, follow [the production workflow](references/production.md). Use `fl_ost_automix` for native FLP copies. Check the selected render, actual meter readings, target flags and final file before claiming success.
+
 For MIDI import, changes to an existing song, new automation or native stems, follow [Saved project editing and live controls](references/studio.md). Read the relevant sections with `fl_ost_read`, pass the revision to `fl_ost_edit`, then verify the new path. Use `fl_live_overview` for the open rack.
 
 ## Choose the path

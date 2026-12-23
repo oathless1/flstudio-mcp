@@ -11,6 +11,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from . import ost_project as fp
+from .ost_performance import Shape
 from .ost_project import Spec
 
 Section = Literal["channels", "patterns", "notes", "playlist", "automation", "effects", "mixer"]
@@ -302,6 +303,10 @@ class Lane(Spec):
     start: float = Field(0, ge=0, le=100000)
     arrangement: int = Field(0, ge=0, le=999)
     points: list[tuple[float, float]] = Field(min_length=2, max_length=2048)
+    shape: Shape | None = Field(
+        None,
+        description="Sine, triangle and pump use two points for duration and value range.",
+    )
     seed: str = Field(
         "sfx", description="FL 2025 SFX transitions template or its trusted absolute copy"
     )
@@ -319,6 +324,8 @@ class Lane(Spec):
             raise ValueError("Start at beat 0. Values are in 0..1.")
         if any(a[0] >= b[0] for a, b in zip(self.points, self.points[1:], strict=False)):
             raise ValueError("Automation times must increase.")
+        if self.shape:
+            self.shape.expand(self.points)
         return self
 
 
@@ -793,7 +800,13 @@ def edit(plan, folder):
     labels = {c.index: fp.instrument_name(c) for c in p.channels if c.plugin}
     labels.update(generators)
     labels = {k: v for k, v in labels.items() if v != "Sampler"}
-    lanes = [_lane(head, rows, p, lane, effects, labels) for lane in plan.automation]
+    expanded = [
+        lane.model_copy(update={"points": lane.shape.expand(lane.points), "shape": None})
+        if lane.shape
+        else lane
+        for lane in plan.automation
+    ]
+    lanes = [_lane(head, rows, p, lane, effects, labels) for lane in expanded]
     final = folder / "Edited.flp"
     if final.exists():
         raise FileExistsError("Choose a fresh output directory")
@@ -824,7 +837,7 @@ def edit(plan, folder):
                 raise ValueError("Channel readback mismatch")
         if {(e.insert, e.slot): _fx_name(e) for e in result.mixer} != effects:
             raise ValueError("Effects readback mismatch")
-        for (idx, target), lane in zip(lanes, plan.automation, strict=True):
+        for (idx, target), lane in zip(lanes, expanded, strict=True):
             pts = by_id[idx].automation
             if (
                 (idx, target) not in set(_links(saved))

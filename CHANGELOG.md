@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Add `fl_ost_automix` for measured native group balance and master fader adjustments on FLP copies. Finish with optional `fl_ost_master` and `fl_ost_loop` settings in one job.
+- Preview and apply performance edits with `fl_ost_perform`. Import sustain, pitch and selected MIDI controllers, preserve elapsed time across tempo changes at a fixed BPM, and generate seven automation shapes.
+
 - Edit notes, Playlist clips, instruments, mixer slots and automation on saved FLP copies with revision checks. Import constant-tempo MIDI and export source-group stems through Windows FL Studio.
 - Add live rack inspection, channel routing and naming, pattern length and playback mode. Update the FLStudioMCP controller alongside the client.
 - Check rendered WAV signal and optional minimum duration. With FL closed and factory templates installed, set `FLSTUDIO_MCP_NATIVE_TESTS=1` and run `python -m pytest tests/test_native_fl.py` to exercise native rendering on Windows.

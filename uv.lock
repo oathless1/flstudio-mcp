@@ -1088,7 +1088,7 @@ wheels = [
 
 [[package]]
 name = "fl-studio-mcp"
-version = "2.1.0.dev2"
+version = "2.1.0.dev3"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },

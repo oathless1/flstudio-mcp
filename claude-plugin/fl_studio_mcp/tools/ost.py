@@ -14,6 +14,9 @@ from pydantic import Field
 from .. import safety
 from ..connection import get_bridge
 from ..music import ost_audio as audio
+from ..music import ost_finish as finish
+from ..music import ost_mix as mix
+from ..music import ost_performance as performance
 from ..music import ost_project as project
 from ..music import ost_sound as sound
 from ..music import studio_edit as studio
@@ -102,13 +105,74 @@ def submit(items, mode, timeout):
             _jobs.pop(next(iter(_jobs)))
         folder = project.new_folder("batch")
         uid = folder.name
-        report = {"job": uid, "state": "queued", "total": len(items), "folder": str(folder)}
+        report = {"job": uid, "state": "queued", "folder": str(folder), "mode": mode}
+        if mode != "automix":
+            report["total"] = len(items)
         _jobs[uid] = {"stop": threading.Event(), "report": report}
-    threading.Thread(target=_run, args=(folder, items, mode, timeout), daemon=True).start()
+
+    def worker():
+        def publish(value):
+            with _lock:
+                _jobs[uid]["report"] = value
+
+        try:
+            if mode == "automix":
+                mix.run(items[0], folder, _jobs[uid]["stop"], publish)
+            else:
+                _run(folder, items, mode, timeout)
+        except Exception as exc:
+            publish({**report, "state": "failed", "ok": False, "error": str(exc)})
+
+    threading.Thread(target=worker, daemon=True).start()
     return report
 
 
 def register(mcp: FastMCP):
+    @mcp.tool(annotations=WRITE)
+    def fl_ost_perform(plan: performance.Feel, preview_only: bool = True) -> dict:
+        """Preview or commit seeded swing, strum, velocity, timing, quantization, gate
+        or transpose on saved Piano Roll notes. Filter one pattern/channel by pitch
+        and onset beat [start,end). Every Playlist use of the pattern is affected.
+        Check preview and overlapping_pairs before setting preview_only=false."""
+        if not preview_only:
+            preview = safety.preview_write(tool="ost_perform", params=plan.model_dump())
+            if preview:
+                return preview
+        return performance.perform(plan, preview_only)
+
+    @mcp.tool(annotations=WRITE)
+    def fl_ost_automix(plan: mix.Mix) -> dict:
+        """Queue native FL64 measurement and correction passes on saved copies. Supply
+        fl_ost_read revision. Optional groups use relative isolated RMS targets in dB,
+        attenuating loud rack channels only. The master fader aims for target_lufs
+        (default -18) or a reference's loudness, within the true peak limit and unity.
+        Requires FFmpeg, trusted FLP/plugins. Poll fl_ost_status(job). Check selected,
+        target_met and balance_met. Optionally supply master and loop settings to finish
+        the selected WAV in the same job. Check final_wav. Keep the server running."""
+        return safety.preview_write(tool="ost_automix", params=plan.model_dump()) or submit(
+            [plan], "automix", plan.timeout
+        )
+
+    @mcp.tool(annotations=WRITE)
+    def fl_ost_master(plan: finish.Master) -> dict:
+        """Master a rendered WAV, FLAC or AIFF to a fresh 24-bit WAV via FFmpeg.
+        Optional parametric EQ, width, compression and limiting are off by default.
+        Recheck duration, true peak and LUFS. Check target_met even when ok.
+        This processes audio outside the FLP. Avoid mastering adaptive stems separately."""
+        return safety.preview_write(tool="ost_master", params=plan.model_dump()) or finish.master(
+            plan, project.new_folder("master")
+        )
+
+    @mcp.tool(annotations=WRITE)
+    def fl_ost_loop(plan: finish.Loop) -> dict:
+        """Extract frame-aligned constant-tempo WAV loops and optional intros, applying
+        one shared peak trim across stems. Use cut for exact cuts, crossfade for a
+        continuing performance or wrap_tail for a decaying effects tail. Non-cut modes
+        require post_ms of recorded audio after the loop. Check seams and the summed mix."""
+        return safety.preview_write(tool="ost_loop", params=plan.model_dump()) or finish.loop(
+            plan, project.new_folder("loop")
+        )
+
     @mcp.tool(annotations=READ)
     def fl_ost_status(job: str = "") -> dict:
         """List engines, configured VST3 aliases and job IDs, or poll one batch."""
@@ -201,19 +265,22 @@ def register(mcp: FastMCP):
         first_pattern: Annotated[int, Field(ge=1, le=999)] = 1,
         first_track: Annotated[int, Field(ge=1, le=500)] = 1,
         replace_playlist: bool = False,
+        sustain: bool = False,
+        flatten_bpm: Annotated[float, Field(ge=20, le=500)] | None = None,
+        controls: Annotated[list[performance.Control], Field(max_length=32)] | None = None,
     ) -> dict:
-        """Inspect a constant-tempo MIDI without mapping, or build an editable FLP copy.
+        """Inspect MIDI without mapping, or build an editable FLP copy.
         Map each zero-based MIDI channel to an existing rack ID or a trusted bank
-        instrument. One new pattern and Playlist track per MIDI channel. Transfers notes,
-        timing, tempo and velocities only. No CC, bends, sustain or program changes."""
+        instrument. One new pattern and Playlist track per channel. Opt into pedal
+        sustain, flatten tempo changes to a fixed BPM preserving seconds, or map
+        pitch wheel and CC1/7/10/11 to automation on separate tracks. Check pitch
+        range on the target instrument. No program or meter changes."""
         src = project.source(path, (".mid", ".midi"))
-        cue = sound.from_file(str(src), {}, False, False).cue
-        parts = sorted(cue.parts, key=lambda p: p.channel)
-        if not parts:
-            raise ValueError("No MIDI notes to import")
-        duration = cue.clips[0].length
+        notes, duration, bpm, events, metadata = performance.midi_data(src, sustain, flatten_bpm)
+        parts = [project.Part(pattern=1, channel=ch, notes=notes[ch]) for ch in sorted(notes)]
         summary = {
-            "bpm": cue.bpm,
+            **metadata,
+            "bpm": bpm,
             "beats": duration,
             "channels": [
                 {
@@ -224,13 +291,28 @@ def register(mcp: FastMCP):
                 }
                 for p in parts
             ],
-            "omitted": "CC, pitch bend, sustain, track names, program and meter changes",
+            "omitted": "Unmapped controllers, track names, program and meter changes",
+            "sustain": sustain,
         }
         if mapping is None:
+            if controls:
+                raise ValueError("Supply mapping to write controller automation.")
             return summary
         if set(mapping) != {p.channel for p in parts}:
             raise ValueError("Map every MIDI channel exactly once. Inspect without mapping first.")
-        preview = safety.preview_write(tool="ost_import_midi", params=summary)
+        preview = safety.preview_write(
+            tool="ost_import_midi",
+            params={
+                **summary,
+                "mapping": {
+                    str(k): v.model_dump() if isinstance(v, Instrument) else v
+                    for k, v in mapping.items()
+                },
+                "controls": [c.model_dump() for c in controls or []],
+                "template": template,
+                "replace_playlist": replace_playlist,
+            },
+        )
         if preview:
             return preview
         original = project.read(project.source(template))
@@ -252,16 +334,45 @@ def register(mcp: FastMCP):
             writes.append(project.Part(channel=rack, pattern=pat, notes=part.notes))
             clips.append(Placement(pattern=pat, track=first_track + n, start=0, length=duration))
             summary["channels"][n].update(rack=rack, pattern=pat, track=first_track + n)
+        lanes = []
+        tracks = {x.track for x in clips}
+        rack_by_midi = {x["midi"]: x["rack"] for x in summary["channels"]}
+        for control in controls or []:
+            if control.track in tracks or control.midi not in rack_by_midi:
+                raise ValueError(
+                    "Use a mapped MIDI channel and a separate, free Playlist track per control."
+                )
+            rack = rack_by_midi[control.midi]
+            if list(rack_by_midi.values()).count(rack) > 1:
+                raise ValueError("A controller needs a dedicated instrument channel.")
+            tracks.add(control.track)
+            lanes.append(
+                control.lane(events[control.midi, control.source], rack, duration, original.ppq)
+            )
         song = Cue(
             title=title,
             template=template,
-            bpm=cue.bpm,
+            bpm=bpm,
             parts=writes,
             clips=clips,
             instruments=instruments,
             replace_playlist=replace_playlist,
         )
         result = project.build(song, project.new_folder("midi"))
+        if lanes:
+            path = result["project"]
+            rev = studio.page(path, "channels", limit=1)["revision"]
+            edited = studio.edit(
+                studio.Edit(template=path, revision=rev, automation=lanes),
+                project.new_folder("expression"),
+            )
+            result.update(
+                project=edited["project"],
+                revision=edited["revision"],
+                automation_clips=len(lanes),
+                total_clips=result["total_clips"] + len(lanes),
+            )
+            summary["controls"] = [x.model_dump() for x in controls]
         result["import"] = summary
         return result
 

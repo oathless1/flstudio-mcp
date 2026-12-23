@@ -11,7 +11,15 @@
 
 My FL Studio setup for scoring games with **Claude Code**. I can give Claude a scene, turn one melody into several layers of music, then take the arrangement back into FL Studio to tweak it.
 
-The bundled production skill guides Claude through **120 MCP tools**, from writing piano roll notes to checking the final mix. The catalog covers **24 plugins** and **8 signal chains** without scanning my plugin folders.
+The bundled production skill guides Claude through **124 MCP tools**, from writing piano roll notes to checking the final mix. The catalog covers **24 plugins** and **8 signal chains** without scanning my plugin folders.
+
+## 🎚️ From project to playable loop
+
+Give Claude a saved song and a musical goal. Try this with a copy of a trusted FL project.
+
+> Find the lead and backing instruments. Show me which channels you picked. Keep the backing parts 4 dB below the lead, compare the new mix to the original, and master a WAV around −18 LUFS with a −1.5 dBTP ceiling. Give me the edited FLP, the WAV and the measured results.
+
+[The production workflow](claude-plugin/skills/fl-studio-mcp/references/production.md) covers native mix passes, MIDI expression, strumming, curved automation and loop exports. FL Studio handles native renders on Windows. FFmpeg handles the separate WAV master. Check the mix by ear before shipping.
 
 ## 🌙 One castle, three cues
 

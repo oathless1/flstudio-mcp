@@ -10,7 +10,7 @@
       "name": "fl-studio-ost",
       "source": "./claude-plugin",
       "description": "Compose game music, build FL Studio project copies, measure mixes and render loopable stems. Based on Rosa Synthesiz’s FL Studio MCP.",
-      "version": "2.1.0-dev.2",
+      "version": "2.1.0-dev.3",
       "homepage": "https://github.com/oathless1/flstudio-mcp",
       "license": "MIT",
       "keywords": [

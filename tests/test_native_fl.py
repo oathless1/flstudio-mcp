@@ -1,12 +1,16 @@
 """Opt-in FL Studio 2025 integration test. Only uses factory projects in fresh folders."""
 
 import os
+import shutil
 import sys
+import threading
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from fl_studio_mcp.music import ost_audio as audio
+from fl_studio_mcp.music import ost_mix as mix_job
 from fl_studio_mcp.music import ost_project as fp
 from fl_studio_mcp.music import studio_edit as ed
 
@@ -93,3 +97,43 @@ def test_native_fl(tmp_path, monkeypatch):
     out = ed.edit(shortened, fp.new_folder("new"))
     peaks = render(out["project"], 3)
     assert peaks[0, 0] > peaks[0, 1] * 3 and peaks[2, 1] > peaks[2, 0] * 3
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32"
+    or os.getenv("FLSTUDIO_MCP_NATIVE_TESTS") != "1"
+    or not shutil.which("ffmpeg"),
+    reason="Requires Windows FL Studio, FFmpeg and FLSTUDIO_MCP_NATIVE_TESTS=1",
+)
+def test_mix_through_loop(tmp_path, monkeypatch):
+    monkeypatch.setenv("FLSTUDIO_MCP_OUTPUT", str(tmp_path))
+    if audio.fl_pids():
+        pytest.fail("Another FL session is active")
+    cue = fp.Cue(
+        title="Balance",
+        bpm=120,
+        parts=[fp.Part(pattern=1, channel=i, notes=[(60, i * 2, 0.25, 110)]) for i in range(2)],
+        clips=[fp.Placement(pattern=1, track=1, start=0, length=4, repeat=2)],
+    )
+    src = fp.build(cue, tmp_path)["project"]
+    rev = ed.page(src, "notes")["revision"]
+    plan = mix_job.Mix(
+        template=src,
+        revision=rev,
+        target_lufs=-30,
+        timeout=60,
+        groups=[dict(name="Kick", channels=[0]), dict(name="Clap", channels=[1])],
+        master=dict(
+            target_lufs=-18, ratio=1.2, width=0.95, limit_db=3, eq=[dict(frequency=225, gain_db=-1)]
+        ),
+        loop=dict(bpm=120, beats=4, mode="crossfade", post_ms=50),
+    )
+    reports = []
+    mix_job.run(plan, fp.new_folder("production"), threading.Event(), reports.append)
+    result = reports[-1]
+    assert result["ok"] and result["target_met"], result
+    assert result["balance"]["accepted"] and result["balance_met"]
+    assert result["master"]["target_met"]
+    assert result["loop"]["loop_frames"] == 2 * result["loop"]["sample_rate"]
+    assert Path(result["final_wav"]).is_file()
+    assert ed.page(src, "notes")["revision"] == rev
