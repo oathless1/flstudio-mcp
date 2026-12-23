@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">Oathless • FL Studio OST</title>
+  <desc id="desc">A piano roll leads into a moonlit castle over a violet forest. Game scoring with Claude Code.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#14132e"/><stop offset=".45" stop-color="#573d88"/><stop offset=".78" stop-color="#e17a8a"/><stop offset="1" stop-color="#ffc792"/>
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#0b0d21"/><stop offset=".32" stop-color="#101027" stop-opacity=".98"/><stop offset=".71" stop-color="#12132d" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="disc" x2="0" y2="1">
+      <stop stop-color="#fff6d9"/><stop offset="1" stop-color="#ff996e"/>
+    </linearGradient>
+    <pattern id="roll" width="48" height="20" patternUnits="userSpaceOnUse">
+      <path d="M0 20V0H48" fill="none" stroke="#cfbefc" stroke-width="1" opacity=".25"/>
+    </pattern>
+    <path id="star" d="M0-7 1-1 6 0 1 1 0 7-1 1-6 0-1-1Z" fill="#fff2cf"/>
+    <path id="fir" d="M0 0-6 19-3 18-11 33-6 31-16 49-9 46-21 68H21L9 46 16 49 6 31 11 33 3 18 6 19Z"/>
+    <g id="grove"><use href="#fir" transform="translate(0 20) scale(.8)"/><use href="#fir" x="21"/><use href="#fir" transform="translate(44 28) scale(.7)"/><use href="#fir" transform="translate(59 15) scale(.9)"/></g>
+    <clipPath id="frame"><rect width="1200" height="320" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="320" fill="url(#sky)"/>
+    <rect x="380" y="40" width="388" height="200" fill="url(#roll)"/>
+    <g fill="#fff0d2">
+      <circle cx="948" cy="139" r="134" opacity=".045"/><circle cx="948" cy="139" r="112" opacity=".08"/>
+      <circle cx="948" cy="139" r="91" fill="url(#disc)"/>
+      <path d="M610 25h3v3h-3zM727 54h2v2h-2zM799 87h3v3h-3zM884 30h2v2h-2zM1077 70h3v3h-3zM1131 27h2v2h-2zM1164 95h3v3h-3zM832 121h2v2h-2zM707 156h2v2h-2zM1101 103h2v2h-2zM1004 21h3v3h-3z"/>
+      <use href="#star" x="680" y="68"/><use href="#star" x="823" y="42"/><use href="#star" x="1115" y="64"/><use href="#star" x="782" y="144"/>
+    </g>
+    <path fill="#ffd5ba" opacity=".45" d="M751 161h74v-5h34v6h47v3H751zm242-45h55v-5h27v4h60v4H993zM855 128h-75v-3h75z"/>
+    <path fill="#76538f" d="M505 230 686 163 740 192 811 146 897 208 976 190 1040 161 1079 179 1182 97 1200 110V320H505Z"/>
+    <path fill="#473773" d="M512 252 720 185 819 233 906 185 995 214 1090 164 1125 184 1200 137V320H512Z"/>
+    <path fill="#282247" d="M662 320 790 271 842 261 869 233 884 234 893 208 913 208 913 177 902 177 916 145 930 177 924 177 924 191 936 191 936 146 928 146 945 88 962 146 955 146 955 167 965 167 965 154 960 154 974 121 988 154 983 154 983 190 992 190 992 178 987 178 1000 148 1012 178 1007 178 1007 206 1032 209 1054 232 1070 232 1092 253 1200 272V320Z"/>
+    <path d="M945 99V71" stroke="#282247" stroke-width="3"/><path d="M946 72q13 7 29 0l-7 8 7 3q-15 7-29 0z" fill="#cb5262"/>
+    <path fill="#ffd295" d="M943 149h4v10h-4zM972 159h4v8h-4zM916 181h3v6h-3zM998 184h3v6h-3zM942 207v-12q5-9 10 0v12z"/>
+    <g fill="#191935">
+      <use href="#grove" x="706" y="210"/><use href="#grove" x="764" y="230"/><use href="#grove" x="1055" y="203"/><use href="#grove" transform="translate(1139 151) scale(1.45)"/>
+      <path d="M420 201 688 245 841 272 963 286 1200 218V320H420Z"/>
+    </g>
+    <g fill="#0b0e22">
+      <use href="#grove" transform="translate(635 163) scale(1.7)"/><use href="#grove" x="792" y="244"/><use href="#grove" transform="translate(1099 199) scale(1.7)"/>
+      <path d="M0 192 587 228 737 260 924 303 1200 244V320H0Z"/>
+    </g>
+    <rect width="1200" height="320" fill="url(#shade)"/>
+    <g fill="#c29bff">
+      <rect x="552" y="163" width="21" height="12" rx="3" opacity=".38"/>
+      <rect x="576" y="123" width="69" height="12" rx="3" opacity=".68"/>
+      <rect x="648" y="103" width="44" height="12" rx="3"/>
+      <rect x="696" y="83" width="69" height="12" rx="3" fill="#ffc08e"/>
+      <rect x="576" y="183" width="92" height="12" rx="3" opacity=".4"/>
+      <rect x="672" y="143" width="46" height="12" rx="3" opacity=".7"/>
+      <path stroke="#ffb585" stroke-width="2" d="M694 47V227"/><path fill="#ffb585" d="M686 39H702L694 51Z"/>
+    </g>
+    <g font-family="Arial, sans-serif">
+      <path d="M66 78V66m7 20V58m7 34V52m7 30V62m7 14v-8" stroke="#ffae85" stroke-width="4" stroke-linecap="round"/>
+      <text x="115" y="78" font-size="18" font-weight="700" fill="#d8c9ff" letter-spacing="4">OATHLESS  /  GAME AUDIO</text>
+      <text x="58" y="182" font-weight="bold" font-size="70" letter-spacing="-3" fill="#faf6ff">FL Studio <tspan fill="#ffb489">OST</tspan></text>
+      <text x="64" y="240" fill="#e1daf7" font-size="26">Game scoring with Claude Code</text>
+    </g>
+  </g>
+</svg>
