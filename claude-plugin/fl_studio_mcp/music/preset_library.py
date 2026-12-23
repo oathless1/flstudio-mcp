@@ -13,7 +13,6 @@ from __future__ import annotations
 import os
 import re
 
-from ..paths import documents_dir, image_line_dirs
 
 _ENV_FL = "FLSTUDIO_MCP_PRESETS"
 _ENV_SERUM = "FLSTUDIO_MCP_SERUM_PRESETS"
@@ -37,34 +36,14 @@ _SYN = {
 }
 
 
-def _fl_studio_dirs():
-    for r in image_line_dirs():
-        if r.is_dir():
-            for fl in sorted(r.glob("FL Studio*"), reverse=True):
-                yield fl
-
-
 def find_fl_presets():
-    override = os.environ.get("FLSTUDIO_MCP_PRESETS")
-    if override and os.path.isdir(override):
-        return override
-    for fl in _fl_studio_dirs():
-        p = fl / "Presets"
-        if p.is_dir():
-            return str(p)
-    return None
+    override = os.environ.get(_ENV_FL)
+    return override if override and os.path.isdir(override) else None
 
 
 def find_serum_presets():
-    override = os.environ.get("FLSTUDIO_MCP_SERUM_PRESETS")
-    if override and os.path.isdir(override):
-        return override
-    xfer = documents_dir() / "Xfer"
-    for name in ("Serum 2 Presets", "Serum2 Presets", "Serum Presets"):
-        p = xfer / name
-        if p.is_dir():
-            return str(p)
-    return None
+    override = os.environ.get(_ENV_SERUM)
+    return override if override and os.path.isdir(override) else None
 
 
 def _names(folder, ext):

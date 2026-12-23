@@ -1,0 +1,17 @@
+# Merge this section into ~/.codex/config.toml. Point --directory at this checkout.
+# Use a single FL server entry to avoid starting the upstream server as well.
+[mcp_servers.fl_studio_catalog]
+command = "uv"
+args = ["run", "--directory", "C:/Music/flstudio-mcp", "--locked", "--python", "3.12", "fl-studio-mcp"]
+startup_timeout_sec = 90
+tool_timeout_sec = 120
+default_tools_approval_mode = "writes"
+enabled_tools = [
+  "fl_plugin_catalog", "fl_list_chains", "fl_setup_chain",
+  "fl_catalog_inspect", "fl_catalog_set_param",
+  "fl_ping", "fl_get_channel_state", "fl_get_mixer_state",
+  "fl_plugin_list", "fl_get_track_level", "fl_set_dry_run", "fl_rollback_last_change",
+  "fl_get_tempo", "fl_get_play_state", "fl_play", "fl_stop",
+  "fl_pattern_list", "fl_pattern_select", "fl_get_step_grid", "fl_set_step_grid",
+  "fl_write_piano_roll_notes",
+]

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fl-studio-mcp"
-version = "2.0.0"
+version = "2.0.1.dev1"
 description = "FL Studio MCP server: control FL Studio with Claude, Cursor and other AI assistants - AI mixing, mix diagnosis, plugin control, piano roll and patterns"
 readme = "README.md"
 license = { text = "MIT" }
@@ -87,8 +87,8 @@ fl-studio-mcp-daemon = "fl_studio_mcp.daemon:main"
 
 [project.urls]
 Homepage = "https://rosasynthesiz.com/products/fl-studio-mcp"
-Repository = "https://github.com/rosasynthesiz/flstudio-mcp"
-Issues = "https://github.com/rosasynthesiz/flstudio-mcp/issues"
+Repository = "https://github.com/oathless1/flstudio-mcp"
+Issues = "https://github.com/oathless1/flstudio-mcp/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fl_studio_mcp"]

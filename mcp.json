@@ -3,6 +3,8 @@
     "fl-studio": {
       "command": "uvx",
       "args": [
+        "--from",
+        "git+https://github.com/oathless1/flstudio-mcp",
         "fl-studio-mcp"
       ]
     }

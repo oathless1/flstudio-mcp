@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import os
 
-from ..paths import image_line_dirs
 
 _ENV = "FLSTUDIO_MCP_PLUGIN_DB"     # override: full path to the 'Installed' folder
 
@@ -36,19 +35,8 @@ _ROLE_KW = {
 
 
 def find_plugin_db():
-    """Locate FL's 'Installed' plugin-db folder: env override, else discover under
-    the user's Documents (handles versioned 'FL Studio NN' folders)."""
-    override = os.environ.get("FLSTUDIO_MCP_PLUGIN_DB")
-    if override and os.path.isdir(override):
-        return override
-    for r in image_line_dirs():
-        if not r.is_dir():
-            continue
-        for fl in sorted(r.glob("FL Studio*"), reverse=True):
-            p = fl / "Presets" / "Plugin database" / "Installed"
-            if p.is_dir():
-                return str(p)
-    return None
+    """Only a path supplied explicitly to this legacy helper is eligible."""
+    return os.environ.get(_ENV)
 
 
 def _names(folder):

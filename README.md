@@ -1,69 +1,65 @@
-# FL Studio MCP — control FL Studio with Claude, Cursor and other AI assistants
+# FL Studio MCP · Studio catalog
 
-**The MCP server for FL Studio (Fruity Loops): AI mixing, mix diagnosis, plugin control, piano roll and drum patterns, in plain language.**
+Plan a guitar, drum, vocal or synth chain with FL Studio closed. Once you open a project, compare the plan against your loaded plugins and adjust the controls FL exposes. This is a community fork of [Rosa Synthesiz's FL Studio MCP](https://github.com/oathless1/flstudio-mcp).
 
-**Website:** [rosasynthesiz.com/products/fl-studio-mcp](https://rosasynthesiz.com/products/fl-studio-mcp): what it does, all 96 tools and setup.
+**24 plugin profiles · 8 signal chains · no automatic plugin or preset folder discovery**
 
-[![PyPI](https://img.shields.io/pypi/v/fl-studio-mcp)](https://pypi.org/project/fl-studio-mcp/)
-![status](https://img.shields.io/badge/status-beta-yellow)
-![license](https://img.shields.io/badge/license-MIT-green)
-![python](https://img.shields.io/badge/python-3.10+-blue)
-![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-blue)
-![FL Studio](https://img.shields.io/badge/FL%20Studio-2025%2B-orange)
+## Try it
 
-![Claude diagnosing and fixing a mix in FL Studio](https://raw.githubusercontent.com/rosasynthesiz/flstudio-mcp/main/docs/demo.gif)
+- “Plan a metal rhythm chain offline. Show the instrument and effects in order.”
+- “Check channel 0 and Insert 5 against that chain. Tell me which plugins are missing or out of order. Don't change anything.”
+- “Find the gain controls on Gojira. Show me the current values and wait for approval.”
+- “Undo the last parameter change and report the value FL returned.”
 
-*Claude diagnosing and fixing a mix in FL Studio through natural language.*
+| Recipe | Instrument, when applicable | Suggested effects in signal order |
+| --- | --- | --- |
+| `metal_rhythm` | Ample Metal Hellrazer | Pro-G → Archetype Gojira → Pro-Q 4 → Pro-MB |
+| `metal_lead` | Ample Metal R | Archetype Gojira → Pro-Q 4 → Timeless 3 → ValhallaVintageVerb |
+| `drum_bus` | Superior Drummer 3 | Pro-Q 4 → Pro-C 3 → Saturn 2 |
+| `orchestral` | SRX ORCHESTRA | Pro-Q 4 → Pro-R 2 |
+| `synth` | Twin 3 | Volcano 3 → Timeless 3 → ValhallaVintageVerb |
+| `vocal` | — | Pro-Q 4 → Pro-C 3 → Pro-DS → Pro-R 2 |
+| `bass` | — | Pro-Q 4 → Pro-C 3 → Saturn 2 |
+| `master` | — | Pro-Q 4 → Pro-MB → Pro-L 2 |
 
-## Overview
+These are starting points. Check routing and gain staging by ear. The catalog contains names and search hints only. It supplies no plugin software, presets or licenses. [Edit the profiles and recipes](src/fl_studio_mcp/music/catalog.py) to add more.
 
-`flstudio-mcp` is a Model Context Protocol (MCP) server that connects FL Studio to AI assistants: Claude Code, Claude Desktop, Cursor, Codex, or any other MCP client. Ask for a mix diagnosis, a vocal chain, a chord progression in a particular scale, or a full arrangement, and the assistant carries it out inside your open FL Studio project through FL's scripting API and a set of calibrated, safety-checked tools.
+## Start this fork in Codex
 
-- **96 tools** for the mixer, plugins, piano roll, step sequencer, patterns, playlist, routing and transport
-- **One-command setup on macOS**, with no MIDI configuration
-- **Every change can be undone**, and an undo never touches a different project
-- **Windows and macOS**, FL Studio 2025 and 2026
+Use this checkout for the controller **and** server. The regular PyPI package launches upstream. If you already have this repository, start in its root and skip the clone.
 
-It is genre- and producer-agnostic: nothing about it assumes a particular style of music.
-
-## Quickstart
-
-**macOS** — one command, no MIDI setup:
-
-```bash
-uvx fl-studio-mcp setup
-```
-
-It installs the FL controller script, then waits. Open FL Studio and load any
-project; the command prints `Status: READY` once FL answers. You do not create
-IAC ports and you do not touch FL's MIDI Settings: the server makes its own
-MIDI ports and FL links them by itself.
-
-Then add the server to your AI client:
-
-```bash
-uvx fl-studio-mcp connect
-```
-
-**Windows** — two loopMIDI ports and one step in FL (details in [Setup](#setup)):
-
-```bat
-:: first: in loopMIDI, create two ports named exactly "FLStudioMCP RX" and "FLStudioMCP TX"
-git clone https://github.com/rosasynthesiz/flstudio-mcp.git
+```shell
+git clone https://github.com/oathless1/flstudio-mcp.git
 cd flstudio-mcp
-scripts\install_windows.bat
+uv run --locked --python 3.12 fl-studio-mcp --version
 ```
 
-Then ask Claude in plain language:
+1. Install [uv](https://docs.astral.sh/uv/) if needed. In [examples/codex.toml](examples/codex.toml) set the checkout path, then merge the server section into `~/.codex/config.toml`. Disable any duplicate FL server entry. Restart Codex. The catalog and offline chains are available without FL.
+2. For live work on Windows, run [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) and create `FLStudioMCP RX` and `FLStudioMCP TX`. Keep loopMIDI running. macOS can use automatic ports.
+3. Close FL and run `uv run --locked --python 3.12 fl-studio-mcp setup`. This installs the fork's controller and seeds the piano roll script. Open FL when prompted. On Windows, enable RX in MIDI Settings, select controller type **FLStudioMCP**, and set the same free port number on RX input and TX output.
+4. Open a copy of a project and run `uv run --locked --python 3.12 fl-studio-mcp doctor`. Look for **READY**. Load the intended instruments and effects yourself or use a template. FL's MIDI API cannot instantiate them.
 
-> "Scan my mix and tell me what's wrong." — "Set up a vocal chain from my plugins." — "Export this arrangement to MIDI."
+## How it works
 
-If something does not connect, run `fl-studio-mcp doctor`. It checks each
-stage and prints one status and the one next step.
+The [Codex example](examples/codex.toml) exposes a subset of the full server and requests approval for writes. It omits generic parameter setters, screenshot tools, calibration and audio-file analysis. The full server retains upstream tools for other MCP clients, including generic setters without catalog guards. An allowlist limits tool calls. It does not sandbox the process. Setup and diagnostics access FL settings, and undo uses a local change log.
 
-`uvx` comes with [uv](https://docs.astral.sh/uv/). Without it: `pip install fl-studio-mcp`,
-then `fl-studio-mcp setup`. To run the newest code from GitHub instead of the
-release: `uvx --from git+https://github.com/rosasynthesiz/flstudio-mcp fl-studio-mcp setup`.
+- **Plan offline.** `fl_plugin_catalog`, `fl_list_chains` and `fl_setup_chain(chain_type="metal_lead")` need no FL connection. A catalog match does not confirm installation.
+- **Compare live.** Add `track` for the mixer and/or `channel` for the instrument. The planner compares labels, flags duplicates and checks effect order. It never inserts, reorders or routes anything. A missing match can also mean FL returned a wrapper name.
+- **Inspect.** Use `fl_catalog_inspect(track=5, slot=0, query="gain")` for the first effect on Insert 5. For an instrument use its channel index as `track` with `slot=-1`. Follow `next_start` for additional named controls.
+- **Adjust.** Copy the exact live label, parameter index and name into `fl_catalog_set_param`. A value between 0 and 1 is normalized, so 0.5 does not imply a particular dB value. Check `verified` and `after`. The controller checks the names again on writes and undo. Identically named replacement instances cannot be distinguished. Some plugins expose few controls or ignore writes.
+- **Recover.** `fl_set_dry_run` previews supported writes. `fl_rollback_last_change` restores the last logged change in the same project session. Save a copy first. Preset navigation and piano roll edits have separate limitations. Request `mode="append"` to preserve existing notes.
+
+## Verify the checkout
+
+```shell
+uv run --locked --extra dev --python 3.12 python -m pytest tests/test_catalog.py
+```
+
+The tests use a simulated controller. They do not establish how any particular VST build behaves in FL. When changing the server, run `python scripts/sync_claude_plugin.py` to refresh the bundled Claude copy.
+
+## Full server reference
+
+The following reference covers all 96 tools. The example Codex configuration enables only the selected workflow above.
 
 ## Capabilities
 
@@ -81,7 +77,8 @@ release: `uvx --from git+https://github.com/rosasynthesiz/flstudio-mcp fl-studio
 - Read and set plugin parameters by name, on native and third-party plugins (the parameter list is resolved live).
 - **Verified writes** — every parameter write is re-read on a fresh tick and retried (0.4 s apart) if FL did not take it; the answer carries `verified` / `attempts` and a `hint`, so a swallowed write is reported instead of echoed back as if it worked.
 - **Batch parameter changes** — `fl_plugin_set_params` sets several knobs of one plugin in a single paced burst and one undo step; `fl_rollback_last_change` puts them all back together.
-- **Chain suggestions** and **preset recommendations** drawn from your actual installed library — read directly from FL's plugin database and preset folders on disk, so recommendations are limited to what you own.
+- **Catalog planning** compares suggested chains against loaded plugins when you provide mixer or channel addresses.
+
 
 ### Composition
 - **Multi-track MIDI export** — generate a complete arrangement as a standard MIDI file to import.
@@ -101,7 +98,7 @@ The server exposes 96 tools, plus 6 live resources (project, mixer, transport, c
 
 ## What sets it apart
 
-flstudio-mcp is built as a mixing and production assistant, not only a note sender. It diagnoses and repairs a whole mix, makes decisions from real measured levels rather than guesswork, and is aware of your actual plugin and preset library when it makes suggestions. Every change that touches the project is shown before it is applied, logged, and reversible.
+The assistant can plan with the curated catalog offline and read measured levels or exposed controls from a live project.
 
 ## Limitations
 
@@ -129,14 +126,14 @@ These are properties of FL Studio's scripting API, stated plainly:
 
 1. **Run setup:**
    ```bash
-   uvx fl-studio-mcp setup
+   uv run --locked --python 3.12 fl-studio-mcp setup
    ```
    It copies the controller script into FL Studio's user-data folder (a
    different existing copy is kept next to it as a `.bak-<date>` file), then
    waits for FL Studio.
 2. **Open FL Studio and load any project.** If FL was already open, restart it
    once. Setup prints `Status: READY` when FL answers.
-3. **Add the server to your client:** run `... fl-studio-mcp connect` and paste
+3. **Add the server to your client:** run `uv run --locked --python 3.12 fl-studio-mcp connect` and paste
    the entry it prints (Claude Code, Claude Desktop, Cursor, Codex).
 
 That is all. How it works: the server creates two virtual MIDI ports that share
@@ -159,12 +156,12 @@ Windows cannot create MIDI ports from a program, so loopMIDI is still needed.
 1. **Create two loopMIDI ports** named exactly `FLStudioMCP RX` and
    `FLStudioMCP TX`:
    - Install and open [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html).
-   - Remove default ports (`loopMIDI Port`, …); those names are not detected.
+   - Existing unrelated ports can remain in place.
    - Type `FLStudioMCP RX` in **New port-name**, click **+**. Repeat for `FLStudioMCP TX`.
    - Keep loopMIDI running (it can start with Windows).
 2. **Install:**
    ```bat
-   git clone https://github.com/rosasynthesiz/flstudio-mcp
+   git clone https://github.com/oathless1/flstudio-mcp
    cd flstudio-mcp
    scripts\install_windows.bat
    ```
@@ -215,7 +212,7 @@ was made in. An entry from another project is refused, never applied.
 
 After updating, run `setup` again and restart FL Studio so the controller and
 the server are the same version (`doctor` reports a mismatch). See
-[bridge correctness regressions](https://github.com/rosasynthesiz/flstudio-mcp/blob/main/docs/bridge-correctness-regressions.md) for
+[bridge correctness regressions](https://github.com/oathless1/flstudio-mcp/blob/main/docs/bridge-correctness-regressions.md) for
 numeric JSON compatibility, dry-run behavior, and localized parameter names.
 
 ## Install as a Claude plugin
@@ -223,14 +220,14 @@ numeric JSON compatibility, dry-run behavior, and localized parameter names.
 This repository is also a Claude Code plugin marketplace. In Claude Code run:
 
 ```
-/plugin marketplace add rosasynthesiz/flstudio-mcp
+/plugin marketplace add oathless1/flstudio-mcp
 /plugin install rosa-fl-studio@flstudio-mcp
 ```
 
 Or in one line from your terminal:
 
 ```bash
-claude plugin install rosa-fl-studio --marketplace rosasynthesiz/flstudio-mcp
+claude plugin install rosa-fl-studio --marketplace oathless1/flstudio-mcp
 ```
 
 The plugin lives in the `claude-plugin/` folder. It adds the `flstudio` MCP server with all 96 tools and a skill that teaches Claude how to use them.
@@ -264,7 +261,7 @@ Plain-language prompts:
 
 - "Scan my mix and tell me what's wrong."
 - "Set up a vocal chain on the lead vocal using my plugins."
-- "Suggest a vintage bass preset from my Serum library."
+- "Show the guitar instruments in the catalog."
 - "Compose an 8-bar melody in D Dorian and write it to the selected channel."
 - "Export this arrangement to a MIDI file."
 - "What tempo and key is this track?" (on an audio file)
@@ -339,11 +336,11 @@ All plugin tools also reach channel-rack instruments: pass `slot=-1` and the cha
 
 ### Presets & processing chains
 
-- `fl_list_presets` — List preset names from your FL Studio and Serum 2 preset folders.
-- `fl_suggest_preset` — Suggest presets from your own library that match a description.
-- `fl_list_chains` — List the built-in processing-chain recipes (vocal, drum bus, bass, master).
-- `fl_list_installed_plugins` — List the plugins installed in FL Studio, de-duplicated and categorized.
-- `fl_setup_chain` — Plan a processing chain over a track's existing plugins.
+- `fl_plugin_catalog` — Search the catalog by product, alias, role or type.
+- `fl_list_chains` — Show all eight signal chains.
+- `fl_setup_chain` — Plan offline or compare with a loaded instrument and effects.
+- `fl_catalog_inspect` — Read a page of live controls and their exact labels.
+- `fl_catalog_set_param` — Write one guarded parameter and check the result.
 - `fl_plugin_preset` — Read a plugin's preset (info) or step to the next/previous one; navigation has no rollback.
 
 ### Routing
@@ -420,7 +417,7 @@ All plugin tools also reach channel-rack instruments: pass `slot=-1` and the cha
 
 A thin controller script runs inside FL Studio and returns only cheap, raw data; all judgement — diagnosis, calibration, planning — happens server-side. The two talk over MIDI SysEx, the only channel FL's script sandbox allows. The first MCP server to start owns the MIDI ports and shares them on a local socket, so several clients can use one FL Studio at once. Note authoring uses a generated pyscript bridge: the server re-triggers the armed `MCP_Apply` script with the platform run-last-script shortcut after a brief window focus. Every project-modifying tool routes through a snapshot → write → readback → rollback safety layer backed by a change log that is tied to the open project.
 
-Design notes and findings are in [`docs/`](https://github.com/rosasynthesiz/flstudio-mcp/tree/main/docs).
+Design notes and findings are in [`docs/`](https://github.com/oathless1/flstudio-mcp/tree/main/docs).
 
 ## FAQ
 
@@ -437,7 +434,7 @@ FL Studio 2025 and 2026. It is tested on 26.1 (Producer Edition), on macOS and W
 Yes, and setup is one command: the server creates its own MIDI ports and FL Studio links them by itself. Windows needs the free loopMIDI tool.
 
 **Can it load plugins, load samples or render audio?**
-No. FL Studio's scripting API does not allow that. The assistant suggests plugins and presets from the ones you own, you load them, and it then configures them.
+No. FL Studio's scripting API does not allow that. Choose a plugin from the catalog, load it in FL, then inspect its exposed controls.
 
 **Is it safe to use on a real project?**
 Each change is logged with the value it replaced and can be rolled back with `fl_rollback_last_change`. Undo entries are tied to the project they were made in, so an old entry is never applied to another project. A dry-run mode shows what would change without changing it.
@@ -447,10 +444,8 @@ Yes. MIT licence, open source.
 
 ## License
 
-MIT — see [LICENSE](https://github.com/rosasynthesiz/flstudio-mcp/blob/main/LICENSE).
+MIT — see [LICENSE](https://github.com/oathless1/flstudio-mcp/blob/main/LICENSE).
 
 ## Status & contributing
 
-Beta. Version 2.0.0. Tested live on FL Studio 26.1 on macOS and Windows 11. Linux is untested; contributions are welcome. Issues and pull requests: [github.com/rosasynthesiz/flstudio-mcp](https://github.com/rosasynthesiz/flstudio-mcp).
-
-<!-- mcp-name: io.github.rosasynthesiz/flstudio-mcp -->
+This fork is a development build. Its catalog workflow has been tested offline with simulated FL responses. [Upstream project](https://github.com/rosasynthesiz/flstudio-mcp).

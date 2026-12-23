@@ -69,13 +69,9 @@ def main() -> int:
     check("'vintage bass' also matches 'BA Growl' (ba=bass)", "BA Growl" in m, str(m))
     check("'LD Saw' not matched for 'vintage bass'", "LD Saw" not in m, str(m))
 
-    # real machine read (best-effort -- only if FL/Serum present; clear env first)
     del os.environ["FLSTUDIO_MCP_PRESETS"]
     del os.environ["FLSTUDIO_MCP_SERUM_PRESETS"]
-    real = pre.list_presets()
-    print("\nREAL read: found=%s | plugins_with_presets=%d | serum=%s" % (
-        real.get("found"), len(real.get("plugins_with_presets", {})),
-        real.get("serum_preset_count")))
+    check("no automatic preset discovery", pre.list_presets()["found"] is False)
 
     print("\n%d passed, %d failed" % (_P, _F))
     return 0 if _F == 0 else 1

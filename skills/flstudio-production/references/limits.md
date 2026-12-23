@@ -5,7 +5,7 @@ Hard API limits (FL's own, measured on FL 26.1.7 / Producer Edition):
 | Cannot | Consequence |
 |---|---|
 | Load a new VST/AU/FLEX instance | Only shape plugins already in the project (`fl_plugin_*`) |
-| Load favourite presets programmatically | Read preset names (`fl_list_presets`, `fl_suggest_preset`), user loads; then tweak params |
+| Load favourite presets programmatically | User loads a preset in FL. Inspect exposed controls with `fl_catalog_inspect` before editing. |
 | Read notes back | Every write is blind — verify with screenshots and the generated script |
 | Create/move/resize playlist clips | User drags clips; you give exact bar + length |
 | Delete patterns | Empty patterns stay; name test patterns clearly |

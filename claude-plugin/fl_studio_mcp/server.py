@@ -45,7 +45,6 @@ from .tools import pattern as pattern_tools
 from .tools import pianoroll as pianoroll_tools
 from .tools import plugin as plugin_tools
 from .tools import preset as preset_tools
-from .tools import presets as presets_tools
 from .tools import probe as probe_tools
 from .tools import resources as resource_defs
 from .tools import routing as routing_tools
@@ -66,8 +65,15 @@ logger = logging.getLogger("fl_studio_mcp")
 SERVER_INSTRUCTIONS = """\
 FL Studio MCP server -- control FL Studio from an AI assistant.
 
+CATALOG
+  Use fl_plugin_catalog, fl_list_chains and fl_setup_chain without addresses
+  offline. Catalog entries are suggestions, never proof of installation.
+  For a live target call fl_catalog_inspect. Use fl_catalog_set_param with
+  the returned plugin, index and exact control label. Never guess parameter
+  indices, copy settings between versions or claim an unverified change.
+
 CONNECTION
-  Call fl_ping first. It returns a `status` code and a `next` step. If the
+  Call fl_ping before live requests. It returns a `status` code and a `next` step. If the
   status is not READY, tell the user that one step; do not retry other tools.
   One-time setup for the user is `fl-studio-mcp setup` in a terminal, then
   opening FL Studio. `fl-studio-mcp doctor` re-checks at any time.
@@ -106,7 +112,6 @@ def build_server() -> FastMCP:
     compose_tools.register(mcp)     # Raga/scale composer: write Claude notes via the bridge
     chains_tools.register(mcp)      # Genre chain setup: map recipes to existing plugins
     export_tools.register(mcp)      # MIDI export: arrangement spec -> type-1 .mid on disk
-    presets_tools.register(mcp)     # Preset suggester: read preset names from disk
     mix_doctor_tools.register(mcp)  # Mix Doctor: diagnose whole mix + gated apply-fixes
     steps_tools.register(mcp)       # Step sequencer: read/write drum steps (safety layer)
     drums_tools.register(mcp)       # Drums to MIDI, optionally into the step sequencer

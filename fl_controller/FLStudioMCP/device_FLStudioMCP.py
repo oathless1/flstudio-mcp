@@ -72,7 +72,7 @@ PROTOCOL_VERSION = 2
 
 # Must equal the server package version. `fl-studio-mcp doctor` compares the
 # two and asks for `fl-studio-mcp setup` when they differ.
-CONTROLLER_VERSION = "2.0.0"
+CONTROLLER_VERSION = "2.0.1.dev1"
 
 SYSEX_MANUFACTURER = 0x7D
 SYSEX_MAGIC = (0x4D, 0x43, 0x50)   # ASCII "MCP"
@@ -829,7 +829,7 @@ def _h_plugin_get_params(p):
         if nm:                                 # skip empty-name slots (unused VST)
             out.append({
                 "i": cur,
-                "name": nm[:30],
+                "name": nm if p.get("catalog") else nm[:30],
                 "v": round(plugins.getParamValue(cur, track, slot), 4),
                 "s": (plugins.getParamValueString(cur, track, slot) or "")[:16],
             })
@@ -837,7 +837,7 @@ def _h_plugin_get_params(p):
                 break
     return {
         "track": track, "slot": slot, "plugin": plugins.getPluginName(track, slot),
-        "total": total, "start": start,
+        "total": total, "start": start, "catalog_guard": True,
         "next_start": (i if i < total else None), "params": out,
     }
 
@@ -880,6 +880,11 @@ def _h_plugin_set_param(p):
     val = float(p["value"])
     if not plugins.isValid(track, slot):
         raise _ClientError("no plugin at track %d slot %d" % (track, slot))
+    if "expected_plugin" in p or "expected_name" in p:
+        if (plugins.getPluginName(track, slot) != p.get("expected_plugin")
+                or idx < 0 or idx >= plugins.getParamCount(track, slot)
+                or _plugin_param_name(idx, track, slot) != p.get("expected_name")):
+            raise _ClientError("Plugin or control changed. Inspect the slot again.")
     _set_plugin_param(val, idx, track, slot, p.get("pickup"))
     return {
         "track": track, "slot": slot, "param": idx,
