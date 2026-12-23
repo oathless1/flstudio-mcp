@@ -1,18 +1,18 @@
 # Limits and how to talk about them
 
-Hard API limits (FL's own, measured on FL 26.1.7 / Producer Edition):
+These limits refer to live MIDI scripting. The OST tools also work with saved copies.
 
 | Cannot | Consequence |
 |---|---|
-| Load a new VST/AU/FLEX instance | Only shape plugins already in the project (`fl_plugin_*`) |
+| Load a new VST/AU/FLEX instance | Use `fl_ost_load_instrument` with a donor FLP for saved copies |
 | Load favourite presets programmatically | User loads a preset in FL. Inspect exposed controls with `fl_catalog_inspect` before editing. |
 | Read notes back | Every write is blind — verify with screenshots and the generated script |
-| Create/move/resize playlist clips | User drags clips; you give exact bar + length |
+| Create/move/resize playlist clips | Use `fl_ost_place_clips` for a new saved copy |
 | Delete patterns | Empty patterns stay; name test patterns clearly |
-| Render/bounce audio, load audio files | Bouncing is manual; no audio-sample workflow |
+| Render/bounce audio, load audio files | Use `fl_ost_bounce`, `fl_ost_render` or a WAV sampler |
 | Set channel → mixer-track routing | `fl_set_route` only edits mixer→mixer sends |
-| Encode automation curves | No automation writing at all |
-| Read FL's output audio | Level metering only (`fl_get_track_level`, watch mode) |
+| Encode automation curves | Edit existing automation points with `fl_ost_build` |
+| Read FL's output audio | Opt-in Windows process measurement via `fl_ost_listen` |
 
 ## Writes FL refuses
 

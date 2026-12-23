@@ -1,33 +1,15 @@
-# FL Studio MCP (Claude plugin)
+# FL Studio OST for Claude Code
 
-Control FL Studio from Claude. The plugin starts a local MCP server with 96 tools: diagnose a mix, adjust mixer levels and plugin parameters, write drum patterns and piano roll notes, set tempo and arrange patterns. Every change is logged and can be rolled back. It runs on your own computer and talks to FL Studio over virtual MIDI; it makes no calls to the internet.
-
-## Requirements
-
-- FL Studio 2025 or newer, with the one-time setup done (controller script and MIDI ports). Steps are in the project README: https://github.com/oathless1/flstudio-mcp#setup
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) installed. See uv's own install page for your system.
-- Python 3.11 or 3.12 already installed. The server is launched with `--no-python-downloads`, so uv will not fetch Python for you, and the pinned MIDI package ships wheels for these versions only.
-- macOS (Apple silicon or Intel) or Windows 64-bit. On macOS, note writing needs Accessibility permission for the app that runs Claude.
+This fork includes the FL Studio MCP, an OST production skill and 111 tools for live control, saved projects, batch scoring, monitoring and audio delivery. Based on [Rosa Synthesiz’s FL Studio MCP](https://github.com/rosasynthesiz/flstudio-mcp).
 
 ## Install
 
-In Claude Code:
-
-```
-/plugin marketplace add oathless1/flstudio-mcp
-/plugin install rosa-fl-studio@flstudio-mcp
+```text
+/plugin install fl-studio-ost --marketplace oathless1/flstudio-mcp
 ```
 
-Or in one line from your terminal:
+Install [uv](https://docs.astral.sh/uv/) on PATH. The plugin requests an isolated Python 3.12 environment with locked packages. The first run may download Python and prebuilt wheels. FFmpeg enables loudness readings, game format conversion and short audio previews.
 
-```
-claude plugin install rosa-fl-studio --marketplace oathless1/flstudio-mcp
-```
+Ask Claude to run `fl_ost_status`. Try a [short offline test](skills/fl-studio-mcp/references/cues.md) with the direct renderer. For live MIDI controls follow the [FL controller setup](https://github.com/oathless1/flstudio-mcp#setup). Windows process loopback uses shared audio. Test native renders before queueing work. Only load trusted projects and plugins.
 
-## Use
-
-Open FL Studio with a project, then ask Claude to call `fl_ping`. It reports what is missing, if anything.
-
-More: https://rosasynthesiz.com/products/fl-studio-mcp
-
-License: MIT.
+Read the [production guide](https://github.com/oathless1/flstudio-mcp#choose-a-production-path) for output folders, privacy and limitations.

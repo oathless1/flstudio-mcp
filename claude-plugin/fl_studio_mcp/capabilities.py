@@ -80,6 +80,9 @@ def describe_capabilities() -> dict:
 
 def _automated(plat: str) -> list[str]:
     base = [
+        "fl_ost_build: saved project copies, instrument banks and Playlist clips (Python 3.11+)",
+        "fl_ost_bounce: standalone stereo, stems and loops (Python 3.11-3.13)",
+        "fl_ost_batch: queued cues with per-item results and cancellation",
         "transport (play/stop/tempo/position)",
         "mixer + channel read/write (volume/pan/mute/solo/name/color/routing)",
         "plugin parameter read/write (native + VST, by name or index)",
@@ -89,6 +92,9 @@ def _automated(plat: str) -> list[str]:
         "playlist tracks (list/mute/solo/rename/colour)",
         "MIDI export to a .mid file",
     ]
+    if plat == "win32":
+        base.extend(["fl_ost_render: FL64 batch WAV output with file validation",
+                     "fl_ost_listen: opt-in FL-only Windows process loopback (shared audio)"])
     if plat in ('win32', 'darwin'):
         base.append('piano-roll note writing (after one-time arm)')
     return base
@@ -117,5 +123,5 @@ def _manual_steps(plat: str, virtual: bool) -> list[str]:
     steps.append("run 'MCP_Apply' once from the Piano roll Scripting menu each session")
     if plat == "darwin":
         steps.append("grant Accessibility permission so note-write hotkeys reach FL")
-    steps.append("load plugins / audio files by hand (FL API can't); then Claude configures them")
+    steps.append("open the new FLP for interactive edits. Live MIDI cannot insert plugins.")
     return steps

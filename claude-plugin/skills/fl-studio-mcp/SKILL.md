@@ -1,39 +1,33 @@
 ---
 name: fl-studio-mcp
-description: Use when the user wants to control or inspect FL Studio through the flstudio MCP tools - diagnose a mix, change mixer levels or pan, read and set plugin parameters, write drum patterns or piano roll notes, set tempo, or arrange patterns. Trigger on FL Studio, FL, mixing, piano roll, step sequencer, drum pattern.
+description: Compose and batch game soundtracks, arrange FL Studio projects, render loopable stems, analyze mixes, or control a live session through the flstudio MCP. Use for game cues, OSTs, FL Studio mixing, instruments and Piano Roll work.
 ---
 
-# FL Studio MCP
+# FL Studio production
 
-Use the `flstudio` MCP server's tools to work in the project open in FL Studio. Prefer a tool over telling the user to click through FL Studio themselves.
+Start with the requested deliverable. Call `fl_ost_status` for engines, aliases and jobs. Offline work can continue with FL closed. Use `fl_ping` before MIDI controls and follow its next step if the bridge is unavailable.
 
-## Start every session
+## Choose the path
 
-1. Call `fl_ping`. If `status` is not `READY`, stop and give the user the `next` step it returns (open FL Studio with a project, or finish the one-time setup in the project README). Do not retry in a loop.
-2. For piano roll writes, FL Studio must be the focused window. Say so once.
+- **Game audio with no setup** — use `fl_ost_bounce`. Compose a Score with tempo, patterns and clips. Render with built-in voices, user-selected WAVs or configured VST3 aliases. A catalog entry alone does not imply that a VST is installed or configured.
+- **Editable FL Studio session** — call `fl_ost_inspect` on the factory alias or trusted template. Use `fl_ost_build` to append instruments, write notes, place patterns, and optionally change existing automation. Use `fl_ost_load_instrument` or `fl_ost_place_clips` for isolated edits. Each returns a new path. Pass that path forward. Verify the result with `fl_ost_inspect`. File readback establishes structure only. Never say FL loaded it until confirmed.
+- **Exact sounds of a saved project** — use `fl_ost_render` on Windows with a trusted FLP. Check ok, output and metrics. On failure retain the project. For the actual running session, offer `fl_ost_record_mix` with user authorization. If a different sound set is acceptable, `fl_ost_rescore` plays constant-tempo MIDI or uncut FL pattern clips using new voices. Identify this substitution.
+- **Many cues** — test a representative short cue, then call `fl_ost_batch`. Choose projects for FLPs, fl for FLPs plus native renders, or direct for standalone WAVs. Poll `fl_ost_status(job=...)` until terminal. Inspect failures and retain results.json. Retry failed items only after addressing the cause. `fl_ost_cancel` stops between cues.
 
-## Pick the right tool
+Use [the cue examples](references/cues.md) for field names, index bases, loops and instrument assignment.
 
-| Goal | Tools |
-|---|---|
-| Tempo, play, stop | `fl_set_tempo`, `fl_play`, `fl_stop` |
-| Mix problems | `fl_get_mixer_state`, `fl_diagnose_mix`, then `fl_apply_mix_fix` |
-| Levels, pan, mute, solo | `fl_set_mixer_volume`, `fl_set_mixer_pan`, `fl_set_mixer_mute`, `fl_set_mixer_solo` |
-| Plugin knobs | `fl_plugin_list`, `fl_plugin_get_params`, `fl_plugin_set_param`, `fl_plugin_set_params` (use for 2 or more knobs: one undo step) |
-| Drum patterns | `fl_set_step_grid`, `fl_get_step_grid` (not the piano roll) |
-| Notes and melodies | `fl_write_piano_roll_notes`, `fl_write_raga_melody` |
-| Patterns and arrangement | `fl_pattern_list`, `fl_pattern_select`, `fl_arrange_new_pattern`, `fl_arrange_clone_pattern` |
+## Game scoring and delivery
 
-## Work safely
+Build a musical identity per location or faction. Carry a motif across exploration, tension and combat. Vary rhythm, harmony and instrumentation between intensities. Leave space for dialogue and game effects. Match tempo, length, downbeat and harmonic rhythm for layers designed to crossfade. Use stems from one score for a common gain and exact alignment. Keep one-shot intros, endings and stingers separate from the repeating body.
 
-- Read before you write: look at the current state, then change it.
-- Write results include `verified`. If it is false, report what FL Studio actually did (see `after` or `hint`) and do not claim success.
-- Use `fl_set_dry_run` to preview a change without touching the project when the user is unsure.
-- Every change is logged. `fl_rollback_last_change` undoes the last one; offer it if the user is unhappy with a result.
-- FL Studio's scripting API cannot load plugins, load audio or render. Say so instead of promising it.
+Check duration, frame count, peak, integrated loudness when available, stereo correlation and seam step. A small boundary step cannot prove a musical loop. Compare the last bar into the first. If a cue clips, identify the source and recheck after changes. Do not normalize adaptive stems separately. Use `fl_ost_deliver` for 48 kHz WAV, OGG or FLAC and any requested gain target. Report actual results and paths.
 
-## When something fails
+## Listening and mixing
 
-- Not running: ask the user to open FL Studio and load a project.
-- Timeout: the controller is loaded but stalled; ask the user to re-select FLStudioMCP in FL Studio's MIDI settings.
-- Bad input error: show what was wrong and ask for a correction.
+Use `fl_ost_analyze` on a specified bounce and optional reference for measured audio. Only capture a live mix when the user asks. `fl_ost_listen` temporarily measures the FL process and discards the recording. `fl_ost_record_mix` retains a WAV. Shared Windows output is required. Never substitute a microphone or desktop recording. Only send an excerpt to an audio-capable client via `fl_ost_audition` when the user requests audio sharing. State exactly what you measured or heard.
+
+For live adjustments, check routing, headroom and levels before adding processing. Use `fl_mix_watch_start` and `fl_mix_watch_stop` over the passage, then review `fl_diagnose_mix`. Avoid assuming track names convey the spectrum. Prefer `fl_catalog_inspect` and `fl_catalog_set_param` for supported controls. Use exact live plugin, index and parameter labels. Check verified and after. Recheck at matched level on the same passage.
+
+## Live editor boundaries
+
+The live MIDI connection cannot drag clips or insert plugins. Use saved-project tools for that. Choose a fresh pattern or project copy for notes. Make sure FL has focus and MCP Apply has been run once this session. Confirm the actual open Piano Roll target. Selecting a rack channel alone may leave the old editor active. Use explicit append unless replacement was requested. Avoid blind retries after a timeout. Rollback covers logged writes in the active project session, with separate limits on notes and preset changes.

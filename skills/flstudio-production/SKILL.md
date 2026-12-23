@@ -10,13 +10,15 @@ in `references/`.
 
 ## Before you act
 
-1. Call `fl_ping` once at the start of every session. If `status` is not
-   `READY`, stop and tell the user the `next` step it returns (for example:
-   open FL Studio and load a project, or run `fl-studio-mcp setup`). Do not
-   retry blindly.
-2. Read `references/limits.md` (and the README's Limitations section) so you
-   don't promise things the FL API can't deliver (no plugin loading, no audio
-   loading, no rendering, no note readback).
+1. For game scores, batch exports and saved projects, call `fl_ost_status`. Use
+   `fl_ost_inspect` and `fl_ost_build` for Playlist clips and bank instruments,
+   `fl_ost_bounce` for standalone WAVs and stems, or `fl_ost_render` for FL64.
+   Use the [cue examples](references/cues.md). These paths work without a MIDI bridge.
+2. For live MIDI work call `fl_ping` and check READY first. The live connection
+   has [separate limitations](references/limits.md). Prefer `fl_catalog_inspect`
+   and `fl_catalog_set_param` for supported plugin parameters. Use `fl_ost_listen`
+   only on a user's request to measure FL playback. Only send an excerpt with
+   `fl_ost_audition` if audio sharing was requested.
 3. If the user is going to write Piano Roll notes, FL Studio must be the
    focused window, and the user must run `MCP Apply` once from the Piano roll's
    Scripting menu this session. Warn them once at the start.
@@ -107,8 +109,7 @@ Note writes are blind (the API cannot read notes back). The server generates
    reliable check.
 5. **Phrase length = drum grid length = playlist clip length.** Read the grid
    with `fl_get_step_grid(channel, length=64)` (it can be 64 steps = 4 bars).
-   The API cannot create or resize clips, so tell the user the exact bar and
-   length to drag.
+   Use `fl_ost_place_clips` for saved copies. For the live window give the user the bar and length.
 
 If notes never land on macOS with a non-Latin keyboard layout, the trigger's
 `keystroke "y"` is resolved through the layout; send `key code 16` instead:

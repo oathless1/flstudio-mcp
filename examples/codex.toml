@@ -4,9 +4,16 @@
 command = "uv"
 args = ["run", "--directory", "C:/Music/flstudio-mcp", "--locked", "--python", "3.12", "fl-studio-mcp"]
 startup_timeout_sec = 90
-tool_timeout_sec = 120
+tool_timeout_sec = 600
 default_tools_approval_mode = "writes"
 enabled_tools = [
+  "fl_ost_status", "fl_ost_inspect", "fl_ost_build", "fl_ost_load_instrument",
+  "fl_ost_place_clips", "fl_ost_bounce", "fl_ost_render", "fl_ost_rescore",
+  "fl_ost_batch", "fl_ost_cancel", "fl_ost_analyze", "fl_ost_deliver",
+  "fl_ost_listen", "fl_ost_record_mix", "fl_ost_audition",
+  "fl_get_project_state", "fl_set_tempo", "fl_arrange_new_pattern", "fl_arrange_clone_pattern",
+  "fl_arrange_select_channel", "fl_export_midi", "fl_set_mixer_volume", "fl_set_mixer_pan",
+  "fl_diagnose_mix", "fl_gain_stage", "fl_mix_watch_start", "fl_mix_watch_status", "fl_mix_watch_stop",
   "fl_plugin_catalog", "fl_list_chains", "fl_setup_chain",
   "fl_catalog_inspect", "fl_catalog_set_param",
   "fl_ping", "fl_get_channel_state", "fl_get_mixer_state",

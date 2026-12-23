@@ -40,6 +40,7 @@ from .tools import drums as drums_tools
 from .tools import export as export_tools
 from .tools import mix_doctor as mix_doctor_tools
 from .tools import mixing as mixing_tools
+from .tools import ost as ost_tools
 from .tools import phase1 as phase1_tools
 from .tools import pattern as pattern_tools
 from .tools import pianoroll as pianoroll_tools
@@ -72,6 +73,15 @@ CATALOG
   the returned plugin, index and exact control label. Never guess parameter
   indices, copy settings between versions or claim an unverified change.
 
+GAME MUSIC
+  Start with fl_ost_status. Offline OST tools work without a MIDI connection.
+  Use fl_ost_inspect and fl_ost_build for saved-project Playlist placement,
+  donor instruments and automation. Use fl_ost_render for trusted saved FLPs,
+  fl_ost_bounce for standalone voices, and fl_ost_batch for queues.
+  Measure actual audio with fl_ost_analyze. For a requested live mix check,
+  use fl_ost_listen during playback. Never infer hearing from meters alone.
+  Do not use a project or plugin from an untrusted source.
+
 CONNECTION
   Call fl_ping before live requests. It returns a `status` code and a `next` step. If the
   status is not READY, tell the user that one step; do not retry other tools.
@@ -79,9 +89,8 @@ CONNECTION
   opening FL Studio. `fl-studio-mcp doctor` re-checks at any time.
 
 LIMITS YOU SHOULD KNOW ABOUT (these are FL API limitations, not server bugs)
-  - Cannot load new VST/AU plugin instances. You can only control plugins
-    that already exist in the project.
-  - Cannot load audio files or render audio.
+  - The live MIDI API cannot insert plugins, place clips or render audio.
+    Use the saved-project tools above for those tasks.
   - Patterns: fl_arrange_new_pattern names and selects the next EMPTY
     pattern, fl_arrange_clone_pattern copies one. Patterns cannot be deleted.
   - FL refuses every write while a dialog is open (the welcome screen
@@ -111,6 +120,7 @@ def build_server() -> FastMCP:
     audio_tools.register(mcp)       # Integration 2/3: audio analysis (tempo/key)
     compose_tools.register(mcp)     # Raga/scale composer: write Claude notes via the bridge
     chains_tools.register(mcp)      # Genre chain setup: map recipes to existing plugins
+    ost_tools.register(mcp)
     export_tools.register(mcp)      # MIDI export: arrangement spec -> type-1 .mid on disk
     mix_doctor_tools.register(mcp)  # Mix Doctor: diagnose whole mix + gated apply-fixes
     steps_tools.register(mcp)       # Step sequencer: read/write drum steps (safety layer)

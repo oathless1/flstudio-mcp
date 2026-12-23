@@ -40,6 +40,9 @@ def describe_load_limitation(name: str, as_generator: bool) -> dict:
             "So it is intentionally NOT performed automatically here.",
         ],
         "recommended": [
+            "For automatic loading in a NEW project copy use fl_ost_load_instrument "
+            "with a trusted bank and source channel. For a direct render use "
+            "fl_ost_bounce with configured VST3 aliases.",
             "Load '%s' manually into %s, then control it fully via the plugin "
             "tools." % (name, where),
             "Or keep a TEMPLATE project with your go-to instruments/effects "

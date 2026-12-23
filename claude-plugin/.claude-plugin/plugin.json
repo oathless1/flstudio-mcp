@@ -1,13 +1,13 @@
 {
-  "name": "rosa-fl-studio",
-  "displayName": "FL Studio MCP by Rosa Synthesiz",
-  "version": "2.0.1.dev1",
-  "description": "Control FL Studio from Claude: diagnose a mix, adjust plugin parameters, write piano roll notes, drum patterns and arrangements, with every change logged and reversible. Runs locally and talks to FL Studio over virtual MIDI.",
+  "name": "fl-studio-ost",
+  "displayName": "FL Studio OST",
+  "version": "2.1.0-dev.1",
+  "description": "Compose game music, build FL Studio project copies, measure mixes and render loopable stems. Based on Rosa Synthesiz’s FL Studio MCP.",
   "author": {
-    "name": "Rosa Synthesiz",
-    "url": "https://rosasynthesiz.com"
+    "name": "oathless1",
+    "url": "https://github.com/oathless1/flstudio-mcp"
   },
-  "homepage": "https://rosasynthesiz.com/products/fl-studio-mcp",
+  "homepage": "https://github.com/oathless1/flstudio-mcp",
   "repository": "https://github.com/oathless1/flstudio-mcp",
   "license": "MIT",
   "keywords": [
@@ -30,7 +30,8 @@
         "--no-dev",
         "--no-build",
         "--no-config",
-        "--no-python-downloads",
+        "--python",
+        "3.12",
         "${CLAUDE_PLUGIN_ROOT}/server.py"
       ]
     }

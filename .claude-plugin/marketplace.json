@@ -1,19 +1,26 @@
 {
-  "name": "flstudio-mcp",
+  "name": "oathless-ost",
   "owner": {
-    "name": "Rosa Synthesiz",
-    "url": "https://rosasynthesiz.com"
+    "name": "oathless1",
+    "url": "https://github.com/oathless1"
   },
-  "description": "Claude plugins by Rosa Synthesiz for music production.",
+  "description": "Game scoring and FL Studio production tools.",
   "plugins": [
     {
-      "name": "rosa-fl-studio",
+      "name": "fl-studio-ost",
       "source": "./claude-plugin",
-      "description": "Control FL Studio from Claude: diagnose a mix, adjust plugin parameters, write piano roll notes, drum patterns and arrangements, with every change logged and reversible. Runs locally and talks to FL Studio over virtual MIDI.",
-      "version": "2.0.1.dev1",
-      "homepage": "https://rosasynthesiz.com/products/fl-studio-mcp",
+      "description": "Compose game music, build FL Studio project copies, measure mixes and render loopable stems. Based on Rosa Synthesiz’s FL Studio MCP.",
+      "version": "2.1.0-dev.1",
+      "homepage": "https://github.com/oathless1/flstudio-mcp",
       "license": "MIT",
-      "keywords": ["fl-studio", "daw", "music-production", "mixing", "midi", "mcp"]
+      "keywords": [
+        "fl-studio",
+        "daw",
+        "music-production",
+        "mixing",
+        "midi",
+        "mcp"
+      ]
     }
   ]
 }

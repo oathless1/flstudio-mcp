@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fl-studio-mcp"
-version = "2.0.1.dev1"
+version = "2.1.0.dev1"
 description = "FL Studio MCP server: control FL Studio with Claude, Cursor and other AI assistants - AI mixing, mix diagnosis, plugin control, piano roll and patterns"
 readme = "README.md"
 license = { text = "MIT" }
@@ -30,6 +30,10 @@ classifiers = [
     "Topic :: Multimedia :: Sound/Audio :: Mixers",
 ]
 dependencies = [
+    "flpkit==0.9.0; python_version >= '3.11'",
+    "numpy>=1.24",
+    "pedalboard>=0.9.17,<0.10; python_version >= '3.11' and python_version < '3.14'",
+    "process-audio-capture==1.0.0; sys_platform == 'win32' and platform_machine == 'AMD64'",
     "fastmcp>=2.0.0,<5",      # tested with 4.2; a new major needs a check first
     "pydantic>=2.7.0",
     "mido>=1.3.2",
